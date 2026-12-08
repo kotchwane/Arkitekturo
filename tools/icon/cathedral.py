@@ -1,6 +1,7 @@
-"""The launcher icon: a cathedral's west front with two spires, drawn as an engraving in the app's ink on its paper
-(adaptive-icon foreground, 108 units, inside the 66-unit safe circle).
-usage: cathedral.py RES_DIR"""
+"""The launcher icon: a cathedral turned by 30°, its west front with two spires, drawn as an engraving in the app's
+ink on its paper (adaptive-icon foreground, 108 units). The west front is a flat drawing; the turned view is a parallel
+projection of a simple model (towers, nave, aisle, flying buttresses, spires) with the front drawing laid on its face.
+usage: cathedral.py RES_DIR (writes drawable/ic_launcher_foreground, ic_launcher_monochrome and splash_icon)"""
 import sys
 import math, json
 
@@ -209,31 +210,258 @@ def west_front(spires=False, pid="W", spire_h=40, draw_spires=True, raw=False):
     bb = (X0 - 6, top, X1 + 6, base + 1)
     return svg(f'<g transform="{fit(*bb, 56)}">{"".join(body)}</g>', "".join(defs))
 
-def shapes_to_paths(s):
-    """Circles and rects as paths: the VectorDrawable converter reads paths only."""
+
+# ---------------------------------------------------------------------------------------------------------- turned views
+class View:
+    def __init__(self, yaw, pitch):
+        self.c, self.s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        self.cp, self.sp = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
+
+    def p(self, x, v, w):
+        """World point (x right, v down, w depth backwards) to the screen."""
+        z1 = x * self.s - w * self.c
+        return (x * self.c + w * self.s, v * self.cp + z1 * self.sp)
+
+    def plane(self, o, du, dv):
+        """SVG matrix mapping decal coordinates (u, v) to the screen, for the plane o + u*du + v*dv (3D vectors)."""
+        O = self.p(*o)
+        U = self.p(o[0] + du[0], o[1] + du[1], o[2] + du[2]); V = self.p(o[0] + dv[0], o[1] + dv[1], o[2] + dv[2])
+        a, b = U[0] - O[0], U[1] - O[1]; c, d = V[0] - O[0], V[1] - O[1]
+        return f"matrix({a:.4f} {b:.4f} {c:.4f} {d:.4f} {O[0]:.3f} {O[1]:.3f})"
+
+
+def face(view, pts3, body, defs, cid=None, step=None, w=LW):
+    pts = [view.p(*q) for q in pts3]
+    body.append(f'<path d="{poly(pts)}" fill="{PAPER}" stroke="{INK}" stroke-width="{w}" stroke-linejoin="round"/>')
+    if step:
+        defs.append(f'<clipPath id="{cid}"><path d="{poly(pts)}"/></clipPath>')
+        xs = [q[0] for q in pts]; ys = [q[1] for q in pts]
+        body.append(hatch(cid, min(xs), min(ys), max(xs), max(ys), 90, step, 0.35))
+    return pts
+
+
+def signed_area(pts):
+    return sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts))) / 2
+
+
+def pyramid(view, cx, v0, cw, r, h, n, body, defs, pid, crockets=True, step=0.8):
+    """An n-sided spire on (cx, v0, cw): faces drawn back to front, the right-facing ones hatched."""
+    base = [(cx + r * math.cos(2 * math.pi * k / n + math.pi / n), v0, cw + r * math.sin(2 * math.pi * k / n + math.pi / n)) for k in range(n)]
+    apex = (cx, v0 - h, cw)
+    faces = []
+    for k in range(n):
+        a, b = base[k], base[(k + 1) % n]
+        mid = ((a[0] + b[0]) / 2 - cx, (a[2] + b[2]) / 2 - cw)        # outward direction in plan
+        # depth for sorting: nearer the viewer = larger z1
+        z = ((a[0] + b[0]) / 2) * view.s - ((a[2] + b[2]) / 2) * view.c
+        scr = [view.p(*a), view.p(*b), view.p(*apex)]
+        faces.append((z, k, scr, mid))
+    faces.sort()
+    for z, k, scr, mid in faces:
+        # outward normal in plan (mx, mw); facing the viewer if it points to +x·s - w·c
+        facing = mid[0] * view.s - mid[1] * view.c
+        if facing < -0.05:
+            continue
+        right = mid[0] * view.c + mid[1] * view.s   # points right on screen: in shade
+        body.append(f'<path d="{poly(scr)}" fill="{PAPER}" stroke="{INK}" stroke-width="0.55" stroke-linejoin="round"/>')
+        if right > 0.25 * r:
+            defs.append(f'<clipPath id="{pid}{k}"><path d="{poly(scr)}"/></clipPath>')
+            xs = [q[0] for q in scr]; ys = [q[1] for q in scr]
+            body.append(hatch(f"{pid}{k}", min(xs), min(ys), max(xs), max(ys), 90, step if right > 0.6 * r else step * 1.6, 0.32))
+    if crockets:
+        # small hooks on the two outline edges
+        scr_base = [view.p(*q) for q in base]; A = view.p(*apex)
+        L = min(scr_base, key=lambda q: q[0]); R = max(scr_base, key=lambda q: q[0])
+        for (bx, by), sg in ((L, -1), (R, 1)):
+            for t in (0.15, 0.3, 0.45, 0.6, 0.75):
+                px, py = bx + (A[0] - bx) * t, by + (A[1] - by) * t
+                body.append(f'<path d="M{f(px)},{f(py)}q{sg * 1.1:.2f},0 {sg:.2f},-1.2" stroke="{INK}" stroke-width="0.5" fill="none"/>')
+    A = view.p(*apex)
+    body.append(f'<path d="M{f(A[0])},{f(A[1])}l-0.8,-1.8 0.8,-1.6 0.8,1.6z" fill="{INK}"/>')
+
+
+def turned(yaw, pitch=12, spire_h=50, pid="P", size=58):
+    view = View(yaw, pitch)
+    body, defs = [], []
+    base = 100
+    tower_top, w_t = 30, 18          # towers: 18 deep
+    NX0, NX1, eave, ridge, W1 = 36, 64, 46, 22, 92
+    AX1, aeave = 78, 76
+    # --- the nave's roof (left slope, then right), its clerestory wall, the aisle's roof and wall
+    face(view, [(NX0, eave, w_t), (50, ridge, w_t), (50, ridge, W1), (NX0, eave, W1)], body, defs)
+    face(view, [(50, ridge, w_t), (NX1, eave, w_t), (NX1, eave, W1), (50, ridge, W1)], body, defs, pid + "rr", 1.0)
+    face(view, [(NX1, eave, w_t), (NX1, 66, w_t), (NX1, 66, W1), (NX1, eave, W1)], body, defs, pid + "nw", 1.5)
+    face(view, [(NX1, 66, w_t), (AX1, aeave, w_t), (AX1, aeave, W1), (NX1, 66, W1)], body, defs, pid + "ar", 1.1)
+    face(view, [(AX1, aeave, w_t), (AX1, base, w_t), (AX1, base, W1), (AX1, aeave, W1)], body, defs, pid + "aw", 1.5)
+    # windows: clerestory and aisle lancets, as decals on the side planes (u = depth)
+    side_n = view.plane((NX1, 0, 0), (0, 0, 1), (0, 1, 0))
+    side_a = view.plane((AX1, 0, 0), (0, 0, 1), (0, 1, 0))
+    for wc in range(w_t + 9, W1, 18):
+        pts, _ = lancet(wc - 3, 6, 52, 64); body.append(f'<path transform="{side_n}" d="{poly(pts)}" fill="{INK}"/>')
+        pts, _ = lancet(wc - 3, 6, 84, 97); body.append(f'<path transform="{side_a}" d="{poly(pts)}" fill="{INK}"/>')
+    # the crossing spire, far back on the ridge
+    pyramid(view, 50, ridge + 2, W1 - 30, 3.2, 40, 8, body, defs, pid + "x", True, 0.9)
+    # flying buttresses and their piers, from the back forwards
+    for wc in range(W1 - 12, w_t, -18):
+        tr = view.plane((0, 0, wc), (1, 0, 0), (0, 1, 0))
+        body.append(f'<path transform="{tr}" d="M{AX1 + 1},66Q71,55 {NX1},49L{NX1},53Q71.5,60 {AX1 + 1},70Z" fill="{PAPER}" stroke="{INK}" stroke-width="0.7"/>')
+        face(view, [(AX1, 64, wc - 1.6), (AX1 + 4, 64, wc - 1.6), (AX1 + 4, base, wc - 1.6), (AX1, base, wc - 1.6)], body, defs, w=0.6)
+        face(view, [(AX1 + 4, 64, wc - 1.6), (AX1 + 4, 64, wc + 1.6), (AX1 + 4, base, wc + 1.6), (AX1 + 4, base, wc - 1.6)], body, defs, f"{pid}bp{wc}", 1.0, 0.6)
+        pyramid(view, AX1 + 2, 64, wc, 2.2, 9, 4, body, defs, f"{pid}bq{wc}", False, 1.0)
+    # --- the towers: the right one's side face (with its twin bays), the tops
+    face(view, [(80, tower_top, 0), (80, tower_top, w_t), (80, base, w_t), (80, base, 0)], body, defs, pid + "ts", 1.4)
+    side_t = view.plane((80, 0, 0), (0, 0, 1), (0, 1, 0))
+    for lu in (3.2, 9.6):
+        pts, _ = lancet(lu, 5.2, 47, 61); body.append(f'<path transform="{side_t}" d="{poly(pts)}" fill="{INK}"/>')
+    for xa, xb, top in ((20, 40, tower_top), (40, 60, 31), (60, 80, tower_top)):
+        face(view, [(xa, top, 0), (xb, top, 0), (xb, top, w_t), (xa, top, w_t)], body, defs, w=0.6)
+    # --- the west front itself, as a decal on the plane w = 0
+    fb, fd = west_front(True, pid + "f", raw=True)
+    front = view.plane((0, 0, 0), (1, 0, 0), (0, 1, 0))
+    body.append(f'<g transform="{front}">{"".join(fb)}</g>')
+    defs.extend(fd)
+    # --- the spires on the towers, with their corner pinnacles (back ones first)
+    for cx in (30, 70):
+        for (px, pw) in ((cx - 8.5, w_t - 1.5), (cx + 8.5, w_t - 1.5)):
+            pyramid(view, px, tower_top, pw, 1.5, 11, 4, body, defs, f"{pid}pb{cx}{int(px)}", False, 1.0)
+        pyramid(view, cx, tower_top, w_t / 2, 7.2, spire_h, 8, body, defs, f"{pid}s{cx}", True, 0.8)
+        for (px, pw) in ((cx - 8.5, 1.5), (cx + 8.5, 1.5)):
+            pyramid(view, px, tower_top, pw, 1.5, 11, 4, body, defs, f"{pid}pf{cx}{int(px)}", False, 1.0)
+    # ground line under the front and the side
+    g0, g1, g2 = view.p(14, base, 0), view.p(80, base, 0), view.p(AX1 + 6, base, W1)
+    body.append(f'<path d="M{f(g0[0])},{f(g0[1])}L{f(g1[0])},{f(g1[1])}L{f(g2[0])},{f(g2[1])}" stroke="{INK}" stroke-width="1.6" fill="none" stroke-linejoin="round"/>')
+    # bounding box of everything that matters
+    pts = [view.p(x, v, w) for x in (14, 80, AX1 + 6) for v in (base, tower_top - spire_h - 3) for w in (0, W1)]
+    pts += [view.p(50, ridge - 42, W1 - 30)]
+    xs = [q[0] for q in pts]; ys = [q[1] for q in pts]
+    top = min(view.p(30, tower_top - spire_h - 3, w_t / 2)[1], view.p(70, tower_top - spire_h - 3, w_t / 2)[1], view.p(50, ridge - 42, W1 - 30)[1])
+    bb = (min(view.p(14, base, 0)[0], view.p(20, tower_top, 0)[0]) - 1, top, max(view.p(AX1 + 6, base, W1)[0], view.p(AX1 + 4, 64, W1)[0]) + 1, max(g1[1], g0[1], g2[1]) + 1)
+    return svg(f'<g transform="{fit(*bb, size)}">{"".join(body)}</g>', "".join(defs))
+
+
+# ---------------------------------------------------------------------------------------------------------- to Android
+# A VectorDrawable's groups can only scale, rotate and translate: the turned views' decals are skewed. So every path
+# is flattened: its coordinates are carried through all the transforms above it, and written in the 108-unit space.
+
+def circle_path(cx, cy, r):
+    k = 0.5523 * r
+    return (f"M{cx + r},{cy}C{cx + r},{cy + k} {cx + k},{cy + r} {cx},{cy + r}C{cx - k},{cy + r} {cx - r},{cy + k} {cx - r},{cy}"
+            f"C{cx - r},{cy - k} {cx - k},{cy - r} {cx},{cy - r}C{cx + k},{cy - r} {cx + r},{cy - k} {cx + r},{cy}Z")
+
+
+def parse_path(d):
+    """Absolute segments [(cmd, points)] with cmd in M L Q C Z, from the path syntax these drawings use."""
     import re
-    def attrs(m):
-        return dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(0)))
-    def rest(a):
-        return " ".join(f'{k}="{v}"' for k, v in a.items())
-    def circ(m):
-        a = attrs(m); cx, cy, r = float(a.pop("cx")), float(a.pop("cy")), float(a.pop("r"))
-        return f'<path d="M{cx - r:.3f},{cy}a{r},{r} 0 1,0 {2 * r:.3f},0a{r},{r} 0 1,0 {-2 * r:.3f},0Z" {rest(a)}/>'
-    def rect(m):
-        a = attrs(m); x, y, w, h = (float(a.pop(k, 0)) for k in ("x", "y", "width", "height"))
-        return f'<path d="M{x},{y}h{w}v{h}h{-w}Z" {rest(a)}/>'
-    s = re.sub(r"<circle [^>]*/>", circ, s)
-    return re.sub(r"<rect [^>]*/>", rect, s)
+    toks = re.findall(r"[MLHVQCZmlhvqcz]|-?\d*\.?\d+(?:e-?\d+)?", d)
+    out, i, cmd, cur, start = [], 0, None, (0.0, 0.0), (0.0, 0.0)
+    def num():
+        nonlocal i
+        v = float(toks[i]); i += 1; return v
+    while i < len(toks):
+        if toks[i].isalpha():
+            cmd = toks[i]; i += 1
+            if cmd in "Zz":
+                out.append(("Z", [])); cur = start; continue
+        rel = cmd.islower(); C = cmd.upper()
+        ox, oy = cur if rel else (0.0, 0.0)
+        if C in "ML":
+            p = (num() + ox, num() + oy); out.append((C, [p])); cur = p
+            if C == "M": start = p; cmd = "l" if rel else "L"
+        elif C == "H":
+            p = (num() + (cur[0] if rel else 0), cur[1]); out.append(("L", [p])); cur = p
+        elif C == "V":
+            p = (cur[0], num() + (cur[1] if rel else 0)); out.append(("L", [p])); cur = p
+        elif C == "Q":
+            c1 = (num() + ox, num() + oy); p = (num() + ox, num() + oy); out.append(("Q", [c1, p])); cur = p
+        elif C == "C":
+            c1 = (num() + ox, num() + oy); c2 = (num() + ox, num() + oy); p = (num() + ox, num() + oy); out.append(("C", [c1, c2, p])); cur = p
+    return out
+
+
+def mat_mul(A, B):
+    a, b, c, d, e, f_ = A; a2, b2, c2, d2, e2, f2 = B
+    return (a * a2 + c * b2, b * a2 + d * b2, a * c2 + c * d2, b * c2 + d * d2, a * e2 + c * f2 + e, b * e2 + d * f2 + f_)
+
+
+def parse_transform(t):
+    import re
+    M = (1, 0, 0, 1, 0, 0)
+    for name, args in re.findall(r"(\w+)\(([^)]*)\)", t or ""):
+        v = [float(x) for x in re.split(r"[ ,]+", args.strip())]
+        if name == "translate": T = (1, 0, 0, 1, v[0], v[1] if len(v) > 1 else 0)
+        elif name == "scale": T = (v[0], 0, 0, v[1] if len(v) > 1 else v[0], 0, 0)
+        elif name == "matrix": T = tuple(v)
+        else: raise ValueError(name)
+        M = mat_mul(M, T)
+    return M
+
+
+def apply(M, d):
+    a, b, c, dd, e, f_ = M
+    def tp(p): return f"{a * p[0] + c * p[1] + e:.2f},{b * p[0] + dd * p[1] + f_:.2f}"
+    s = []
+    for cmd, pts in parse_path(d):
+        s.append(cmd + " ".join(tp(p) for p in pts))
+    return "".join(s)
+
+
+def to_vector_flat(svg_text, mono=False, comment=""):
+    import xml.etree.ElementTree as ET, re
+    svg_text = re.sub(r'<svg [^>]*>', '<svg>', svg_text, count=1)
+    root = ET.fromstring(svg_text)
+    clips = {}
+    for cp in root.iter("clipPath"):
+        clips[cp.get("id")] = cp.find("path").get("d")
+    out = []
+    def walk(el, M):
+        for ch in el:
+            if ch.tag in ("defs", "clipPath"):
+                continue
+            T = mat_mul(M, parse_transform(ch.get("transform")))
+            if ch.tag == "g":
+                walk(ch, T); continue
+            if ch.tag == "rect" and ch.get("width") == "108":
+                continue   # the paper: the adaptive icon's background layer
+            if ch.tag == "circle":
+                d = circle_path(float(ch.get("cx")), float(ch.get("cy")), float(ch.get("r")))
+            elif ch.tag == "rect":
+                x, y, w, h = (float(ch.get(k, 0)) for k in ("x", "y", "width", "height")); d = f"M{x},{y}h{w}v{h}h{-w}Z"
+            elif ch.tag == "path":
+                d = ch.get("d")
+            else:
+                continue
+            fill, stroke = ch.get("fill"), ch.get("stroke")
+            if fill == "none": fill = None
+            if fill is None and stroke is None: fill = INK
+            if mono and fill == PAPER: fill = None
+            if mono and stroke == PAPER: stroke = None
+            if not fill and not stroke: continue
+            k = math.sqrt(abs(T[0] * T[3] - T[1] * T[2]))
+            at = [f'android:pathData="{apply(T, d)}"']
+            if fill: at.append(f'android:fillColor="{fill}"')
+            if stroke: at += [f'android:strokeColor="{stroke}"', f'android:strokeWidth="{float(ch.get("stroke-width", "1")) * k:.3f}"']
+            if ch.get("stroke-linejoin") == "round": at.append('android:strokeLineJoin="round"')
+            if ch.get("stroke-linecap") == "round": at.append('android:strokeLineCap="round"')
+            p = "<path " + " ".join(at) + "/>"
+            cid = re.search(r"url\(#([\w-]+)\)", ch.get("clip-path", ""))
+            if cid:
+                out.append(f'  <group><clip-path android:pathData="{apply(T, clips[cid.group(1)])}"/>{p}</group>')
+            else:
+                out.append("  " + p)
+    walk(root, (1, 0, 0, 1, 0, 0))
+    return ('<?xml version="1.0" encoding="utf-8"?>\n'
+            f"<!-- Generated by tools/icon/cathedral.py ({comment}): do not edit by hand. -->\n"
+            '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+            '        android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n'
+            + "\n".join(out) + "\n</vector>\n")
 
 
 if __name__ == "__main__":
-    import os, re
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from make_icons import to_vector
+    # usage: cathedral.py RES_DIR: the cathedral turned by 30°, as the launcher icon's foreground and monochrome layers
     res = sys.argv[1]
-    art = shapes_to_paths(west_front(True, "V"))
-    art = re.sub(r'<rect width="108" height="108" fill="[^"]+"/>|<path d="M0.0,0.0h108.0v108.0h-108.0Z" fill="[^"]+"/>', "", art, count=1)
+    art = turned(30, 12, 50, "P", size=64)
     for name, mono in (("ic_launcher_foreground", False), ("ic_launcher_monochrome", True)):
-        xml = to_vector(art, mono).replace("Generated by tools/icon/make_icons.py (C, the flying buttress)",
-                                           "Generated by tools/icon/cathedral.py (the west front with its two spires)")
-        open(f"{res}/drawable/{name}.xml", "w").write(xml)
+        open(f"{res}/drawable/{name}.xml", "w").write(to_vector_flat(art, mono, "the cathedral turned by 30°, its west front with two spires"))
+    # the launch screen's icon (Android 12+): the same drawing, larger, on a 240 dp canvas whose middle 160 dp circle shows
+    splash = to_vector_flat(turned(30, 12, 50, "P", size=67), False, "the launch screen's icon: the cathedral turned by 30°")
+    open(f"{res}/drawable/splash_icon.xml", "w").write(splash.replace('android:width="108dp" android:height="108dp"', 'android:width="240dp" android:height="240dp"'))
