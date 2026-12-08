@@ -84,6 +84,18 @@ private fun App() {
     val churchView: () -> android.webkit.WebView = {
         church ?: churchWebView(context, onArticle = { t -> byTitle.value[t]?.let { open(it) } }, onGone = { church = null }).also { church = it }
     }
+    // Made in the background once the home screen is up, so that the 3D tab opens at once: starting a web view,
+    // reading three.js and building the model take several seconds on a phone. It is given the screen's size so
+    // the page builds for a real viewport; its own tab resizes it when shown.
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(1500)
+        if (church == null) churchView().apply {
+            val m = context.resources.displayMetrics
+            val exactly = android.view.View.MeasureSpec.EXACTLY
+            measure(android.view.View.MeasureSpec.makeMeasureSpec(m.widthPixels, exactly), android.view.View.MeasureSpec.makeMeasureSpec(m.heightPixels, exactly))
+            layout(0, 0, m.widthPixels, m.heightPixels)
+        }
+    }
     val goHome: () -> Unit = { while (stack.size > 1) pop() }
     // From a drawing to the place in the text it comes from: back to the article if it is just below
     // (through its gallery), now opened at the drawing; otherwise the article opens on top.
