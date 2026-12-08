@@ -2,12 +2,6 @@ package io.github.kotchwane.arkitekturo
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.BiasAlignment
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -58,8 +52,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
- * The home screen: one of his drawings, then the search field and three tabs ("Où regarder", articles, places). The
- * drawing scrolls away; the search field and the tabs stay on top. Each tab searches its own kind only.
+ * The home screen: the title, then the search field and four tabs ("Où regarder", articles, places, 3D). The
+ * title scrolls away; the search field and the tabs stay on top. Each tab searches its own kind only.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -76,7 +70,6 @@ fun IndexScreen(
     churchView: () -> android.webkit.WebView,
     onLabelled: (LabelledFigure) -> Unit,
     onPlace: (place: Int, building: Int?) -> Unit,
-    onFigure: (article: Int, figure: Int) -> Unit,
     onAbout: () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -93,10 +86,8 @@ fun IndexScreen(
     val listState = rememberLazyListState()
     val byLetter = remember(entries) { entries.groupBy { Dictionary.fold(it.title).first().uppercaseChar() } }
     val (nearby, onNearby) = rememberNearby(dictionary)
-    val hero by produceState<Block.Figure?>(null, dictionary) { value = withContext(Dispatchers.IO) { dictionary.figureNamed(HOME_FIGURE) } }
-    val cathedral = remember(entries) { entries.firstOrNull { it.title == "Cathédrale" } }
     val searching = query.isNotBlank()
-    // Changing tab once the drawing has scrolled away: the list starts right under the search field. Not on
+    // Changing tab once the title has scrolled away: the list starts right under the search field. Not on
     // coming back to this screen, which keeps its place.
     var shownTab by rememberSaveable { mutableIntStateOf(tab) }
     LaunchedEffect(tab) {
@@ -142,8 +133,9 @@ fun IndexScreen(
     LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), state = listState, contentPadding = endPadding()) {
         // While searching, the results come right under the search field.
         if (!searching) item(key = "hero") {
-            // "Où regarder" starts with this same drawing, its parts to touch: no band of it above.
-            Hero(hero, band = tab != 2, onAbout = onAbout) { f -> cathedral?.let { onFigure(it.id, f.id) } }
+            // Only the title: "Où regarder" opens on the drawing of his cathedral, and a band of it above the other
+            // tabs made them jump when chosen.
+            Hero(onAbout = onAbout)
         }
         stickyHeader(key = "bar") { bar() }
         when {
@@ -193,12 +185,8 @@ private fun HomeTab(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** The drawing at the top of the home screen. */
-const val HOME_FIGURE = "Cathedrale.XIIIe.siecle.png"
-
 @Composable
-private fun Hero(figure: Block.Figure?, band: Boolean, onAbout: () -> Unit, onFigure: (Block.Figure) -> Unit) {
-    val paper = LocalPaper.current
+private fun Hero(onAbout: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp)) {
             // the title, and the credits (À propos) at its right
@@ -218,21 +206,6 @@ private fun Hero(figure: Block.Figure?, band: Boolean, onAbout: () -> Unit, onFi
                     append(" siècle")
                 },
                 fontFamily = Garamond, fontSize = 17.sp, lineHeight = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        // A band of the drawing, its spires and portals; tapping it opens it whole.
-        if (band) Box(
-            Modifier.fillMaxWidth().height(300.dp).clipToBounds().background(paper.paper)
-                .then(if (figure != null) Modifier.clickable { onFigure(figure) } else Modifier),
-        ) {
-            if (figure != null) Drawing(
-                figure.id, figure.width, figure.height, maxWidth = 1080,
-                modifier = Modifier.fillMaxWidth().wrapContentHeight(BiasAlignment.Vertical(-0.2f), unbounded = true),
-            )
-            Text(
-                "Cathédrale, fig. 18", fontFamily = Garamond, fontStyle = FontStyle.Italic, fontSize = 14.sp,
-                color = paper.ink.copy(alpha = 0.75f),
-                modifier = Modifier.align(Alignment.BottomEnd).background(paper.paper.copy(alpha = 0.85f)).padding(horizontal = 10.dp, vertical = 4.dp),
             )
         }
     }

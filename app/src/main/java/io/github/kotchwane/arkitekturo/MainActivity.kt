@@ -114,7 +114,7 @@ private fun App() {
         Screen.Index -> IndexScreen(d, entries, places, partsMap, parts, labelled, open, onPartsMap = { stack.add(Screen.PartsMap) },
             onPart = { p -> stack.add(Screen.Part(p.id)) }, churchView = churchView,
             onLabelled = { stack.add(Screen.Labels(it.figure.id)) }, onPlace = { p, b -> stack.add(Screen.Place(p, b)) },
-            onFigure = { a, f -> stack.add(Screen.Figure(a, f)) }, onAbout = { stack.add(Screen.About) })
+            onAbout = { stack.add(Screen.About) })
         Screen.About -> AboutScreen(onBack = back)
         is Screen.Read -> WithArticle(d, articles, top.article) { a, mentions ->
             ArticleScreen(a, mentions, top.focus, onBack = back, onOpen = open,

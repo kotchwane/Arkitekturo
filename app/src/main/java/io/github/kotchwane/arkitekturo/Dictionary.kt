@@ -309,11 +309,6 @@ class Dictionary private constructor(private val db: SQLiteDatabase) {
     fun intro(article: Int): String? = db.rawQuery("SELECT text FROM intros WHERE article = ?", arrayOf(article.toString()))
         .use { c -> if (c.moveToFirst()) c.getString(0) else null }
 
-    /** A drawing by its file name (the home screen's: Cathédrale, fig. 18). */
-    fun figureNamed(name: String): Block.Figure? = db.rawQuery(
-        "SELECT id, w, h FROM figures WHERE name = ?", arrayOf(name)
-    ).use { c -> if (c.moveToFirst()) Block.Figure(c.getInt(0), null, c.getInt(1), c.getInt(2)) else null }
-
     fun place(id: Int): Place {
         val (entry, names, lat, lon) = db.rawQuery(
             "SELECT id, name, dept, nmention, nfig, names, lat, lon FROM places WHERE id = ?", arrayOf(id.toString())
