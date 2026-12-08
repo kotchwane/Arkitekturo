@@ -1,0 +1,5 @@
+# Figure numbers set by hand, where neither the transcription nor the engraving gives the right one (the engraved
+# numbers otherwise win: build_db.renumber). Columns (tab-separated): drawing (file name), number.
+# Piscine: the transcription calls the plans of the Vézelay basin "fig. 2" (they belong to fig. 1, unnumbered on
+# the plate); fig. 2, engraved 2, is Montréal's
+Piscine.eglise.abbatiale.Vezelay.png	1

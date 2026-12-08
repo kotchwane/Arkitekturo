@@ -1,0 +1,40 @@
+# Coordinates set by hand for places Wikidata didn't find by name (or found on the wrong page): the town, or the
+# abbey or castle when the place is one. Approximate (to a few hundred metres): enough for "Aux alentours".
+# Only places whose identity his text makes clear. Columns (tab-separated): place name, département (or empty), lat, lon.
+Eu		50.0480	1.4190
+Mantes		48.9908	1.7172
+Fontenay	Côte-d’Or	47.6392	4.3892
+Montreale	Sicile	38.0817	13.2922
+Dieppe		49.9229	1.0775
+Corbeil	Seine-et-Oise	48.6136	2.4828
+Montmajour		43.7064	4.6650
+Maubuisson		49.0436	2.1069
+Chambois	Orne	48.8061	0.1083
+Richelieu en Poitou		47.0142	0.3244
+Clamecy	Nièvre	47.4600	3.5200
+Melle		46.2228	-0.1428
+Brives		45.1583	1.5321
+Chagga	Syrie centrale	32.8900	36.6950
+Ourscamp		49.5389	2.9861
+Saint-Père-Sous-Vézelay	Yonne	47.4561	3.7553
+Fontgombaud		46.6889	0.9831
+Douvres	Angleterre	51.1279	1.3134
+La Souterraine	Creuse	46.2378	1.4869
+Condom	Gers	43.9583	0.3722
+Toury	Loiret	48.1956	1.9361
+Saint-Benoit-Sur-Loire	Loiret	47.8103	2.3047
+Saint-Gabriel	Bouches-du-Rhône	43.7867	4.6847
+Brancion	Saône-et-Loire	46.5414	4.7869
+Charney	Berkshire	51.6450	-1.4480
+Langley	Northumberland	54.9583	-2.2600
+Layrac	Lot-et-Garonne	44.1336	0.6611
+Orcival	Puy-de-Dôme	45.6836	2.8428
+Roullet	Charente	45.5833	0.0500
+Saint-Alban	Angleterre	51.7508	-0.3417
+Saint-Fargeau	Yonne	47.6403	3.0711
+Saint-Pourçain	Allier	46.3069	3.2894
+Sordes	Landes	43.5367	-1.0539
+Trye-Château	Oise	49.2847	1.8222
+NiederHaslach	Bas-Rhin	48.5431	7.3428
+Landsperg	Bas-Rhin	48.4253	7.4400
+Saint-Allyre	Puy-de-Dôme	45.7836	3.0839

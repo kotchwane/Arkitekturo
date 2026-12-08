@@ -1,0 +1,12 @@
+# "Par partie de l’église": the parts of pipeline/parts.tsv placed on his ideal cathedral (Cathédrale, fig. 18);
+# touching one opens that part. Columns (tab-separated): drawing (file name), x, y (pixels of the original
+# drawing), part (its name exactly as in parts.tsv). Parts not seen on the drawing are listed under it.
+Cathedrale.XIIIe.siecle.png	605	893	Façade et portails
+Cathedrale.XIIIe.siecle.png	600	800	Fenêtres et roses
+Cathedrale.XIIIe.siecle.png	325	250	Clochers et flèches
+Cathedrale.XIIIe.siecle.png	425	630	Charpente et toiture
+Cathedrale.XIIIe.siecle.png	380	745	Arcs-boutants et contreforts
+Cathedrale.XIIIe.siecle.png	318	690	Nef et élévation
+Cathedrale.XIIIe.siecle.png	90	650	Chœur et abside
+Cathedrale.XIIIe.siecle.png	250	865	Murs et corniches
+Cathedrale.XIIIe.siecle.png	566	640	Sculpture et images

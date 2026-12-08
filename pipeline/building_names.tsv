@@ -1,0 +1,43 @@
+# Buildings checked by hand: the name the matcher gave, and the right one. When a building of that name
+# already exists in the place, the two are merged. Columns (tab-separated): place, name found, right name.
+# Vézelay: "l’église de Vézelay" is the abbey church of the Madeleine; "Cathédrale" came from a list of
+# "églises abbatiales" (Sculpture).
+Vézelay	Église	Église Sainte-Madeleine
+Vézelay	Cathédrale	Église Sainte-Madeleine
+# Chartres (checked 2026-12-07): « l’église cathédrale de Chartres »; the one « Abbaye » is the cathedral statuary (« à Amiens, à Chartres, à Reims »)
+Chartres	Église	Cathédrale Notre-Dame
+Chartres	Abbaye	Cathédrale Notre-Dame
+# Amiens (checked 2026-12-07). « Église » is the cathedral every time (« des églises de Chartres, d’Amiens ou de Reims »)
+Amiens	Église	Cathédrale Notre-Dame
+# « la maison de la rue Saint-Martin d’Amiens »: a street, the house of Maison fig. 9 bis
+Amiens	Église Saint-Martin	Maison de la rue Saint-Martin
+# Reims (checked 2026-12-07)
+# One abbey, spelt « Saint-Remi » and « Saint-Remy » by him
+Reims	Église Saint-Remy	Église Saint-Remi
+Reims	Église Saint-Rémy	Église Saint-Remi
+# « église cathédrale de Reims »; « les vis des tours de Reims » (the cathedral's towers)
+Reims	Église	Cathédrale Notre-Dame
+Reims	Tour	Cathédrale Notre-Dame
+# Saint-Denis (checked 2026-12-07): the abbey church, in his words « l’église abbatiale de Saint-Denis »; « Cathédrale Saint-Denis » is it too
+Saint-Denis	Cathédrale Saint-Denis	Église abbatiale
+Saint-Denis	Église	Église abbatiale
+# Paris (checked 2026-12-07). « Chapelle » is « la Sainte-Chapelle haute de Paris »; two spellings of Saint-Séverin; « Église » is « l’église cathédrale de Paris »
+Paris	Église Saint-Severin	Église Saint-Séverin
+Paris	Église	Cathédrale Notre-Dame
+# Gates and bridges taken for churches: « la porte Saint-Denis », « les portes Saint-Denis et Saint-Martin », « les ponts Notre-Dame et Saint-Michel »
+Paris	Église Saint-Denis	Porte
+Paris	Église Saint-Martin	Porte
+Paris	Église Saint-Michel	Pont
+# « la bastille Saint-Antoine »; « Le plan des Jacobins de Paris (24) », « couvent des Jacobins »
+Paris	Église Saint-Antoine	Bastille Saint-Antoine
+# Bourges and Laon (checked 2026-12-07)
+# Bourges: "l’hôtel de Jacques Cœur, à Bourges" (Maison, Porte, Chapelle…): the only Hôtel of the town
+Bourges	Hôtel	Hôtel de Jacques Cœur
+# Bourges: "les voûtes de Notre-Dame de Paris, de Bourges et de Laon" (Cathédrale), "les cathédrales … de Bourges" (Jubé)
+Bourges	Église	Cathédrale Saint-Étienne
+# Laon: same sentence of Cathédrale ("Notre-Dame de Paris, de Bourges et de Laon")
+Laon	Église	Cathédrale Notre-Dame
+# Laon: "les sommets des tours de Laon", "la tour de Laon donnée ci-dessus, fig. 73" (Clocher): the cathedral towers
+Laon	Tour	Cathédrale Notre-Dame
+# Laon: "Dans la chapelle de Laon" (Temple) is "la chapelle de la commanderie de Laon", "une chapelle de templiers" (Corniche)
+Laon	Chapelle	Chapelle des Templiers

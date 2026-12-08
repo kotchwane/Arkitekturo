@@ -1,0 +1,33 @@
+# "Toucher le dessin": the drawings that carry names (pipeline/labels.tsv), in the order shown, each with its title.
+# Columns (tab-separated): drawing (file name), title, group. Groups show in the order they first appear; a single
+# group shows without its heading. The titles say what is drawn, not where: the section is a church in general
+# (the place is in the drawing's own screen, with its article and number). In his words when he gives them
+# (Cathédrale: "La figure 3 donne l’aspect extérieur, et la figure 4 l’aspect intérieur").
+Vue.interieure.travee.cathedrale.Paris.png	La nef : l’intérieur	Une église
+Vue.exterieure.travee.cathedrale.Paris.png	La nef : l’extérieur	Une église
+Coupe.transversale.cathedrale.Paris.png	La nef en coupe	Une église
+Arc.boutant.cathedrale.Amiens.png	Les arcs-boutants du chœur	Une église
+Porte.de.la.Vierge.cathedrale.Paris.png	Un portail	Une église
+Rose.transsept.sud.Notre.Dame.Paris.png	La rose d’un transept	Une église
+Clocher.cathedrale.Senlis.png	Un clocher	Une église
+Voute.cathedrale.Senlis.png	La naissance des arcs d’une voûte	Une église
+Fenetre.cathedrale.Reims.png	Une fenêtre de chapelle, vue de l’intérieur	Une église
+Chapiteau.cathedrale.Paris.png	Le chapiteau d’un gros pilier	Une église
+Base.colonne.eglise.Poissy.png	La base d’une colonne et sa griffe	Une église
+Charpente.eglise.Mauvesin.png	Une charpente apparente	Une église
+Travee.cathedrale.Amiens.png	Une travée de nef, vue de l’intérieur	Une église
+Nef.eglise.Vezelay.png	Une nef du début du XIIe siècle, vers l’entrée	Une église
+Choeur.cathedrale.Langres.png	Un chœur, en coupe sur sa longueur	Une église
+Chapelle.absidale.cathedrale.Reims.png	Une chapelle absidale : l’intérieur	Une église
+Chapelle.cathedrale.Amiens.png	Une chapelle absidale : l’extérieur	Une église
+Abside.eglise.du.Thor.png	Une abside du Midi, sans bas-côtés	Une église
+Clocher.Poissy.png	Un clocher central du début du XIIe siècle	Une église
+Pinacle.cathedrale.Rouen.png	Un pinacle, sur les chapelles de la nef	Une église
+Porche.eglise.Paray.le.Monial.png	Un porche surmonté d’une tour, en coupe	Une église
+Porche.eglise.Ry.png	Un porche de bois du XVIe siècle	Une église
+Nef.eglise.medievale.png	Une nef voûtée en berceau ogival	Une église
+Plan.eglise.Xe.siecle.png	Le plan d’une église de moyenne grandeur au Xe siècle	Une église
+Coupe.eglise.XIIe.siecle.2.png	Une église de la fin du XIIe siècle, en coupe	Une église
+Nef.eglise.Champagne.XIIIe.siecle.png	La nef d’une église de village, à charpente apparente	Une église
+Ossature.voute.arc.ogive.png	L’ossature d’une voûte en arcs d’ogive	Une église
+Coupe.voute.XIIIe.siecle.png	Les voûtes au début du XIIIe siècle, en coupe	Une église

@@ -1,0 +1,289 @@
+# "Où regardez-vous ?": names placed on his drawings; touching one opens the article. Columns (tab-separated):
+# drawing (file name), x, y (pixels of the original drawing, from its top left), name shown, article title.
+# Placed by eye on the drawing; check each new line on the screen (tools: a ruler drawn on the image).
+# Une église: his ideal, generic drawings
+# Architecture religieuse, fig. 1: "un plan qui sans être copié sur tel ou tel édifice existant, résume l’ensemble de ces dispositions"; his letters.
+Plan.eglise.Xe.siecle.png	170	425	Narthex	Narthex
+Plan.eglise.Xe.siecle.png	166	347	Fonts baptismaux	Fonts (Baptismaux)
+Plan.eglise.Xe.siecle.png	170	240	Nef	Nef
+Plan.eglise.Xe.siecle.png	100	240	Bas-côté	Bas-côté
+Plan.eglise.Xe.siecle.png	150	203	Jubé	Jubé
+Plan.eglise.Xe.siecle.png	165	170	Chœur	Chœur
+Plan.eglise.Xe.siecle.png	168	98	Autel	Autel
+Plan.eglise.Xe.siecle.png	168	48	Siège de l’évêque	Chaire (siège épiscopal)
+Plan.eglise.Xe.siecle.png	236	102	Transsept	Transsept
+Plan.eglise.Xe.siecle.png	53	102	Sacristie	Sacristie
+Plan.eglise.Xe.siecle.png	73	240	Cloître	Cloître
+Plan.eglise.Xe.siecle.png	228	165	Clocher	Clocher
+# Architecture religieuse, fig. 23: "Supposons un instant que nous ayons une église à construire d’après les données admises à la fin du XIIe siècle".
+Coupe.eglise.XIIe.siecle.2.png	215	330	Nef	Nef
+Coupe.eglise.XIIe.siecle.2.png	300	430	Bas-côté	Bas-côté
+Coupe.eglise.XIIe.siecle.2.png	160	165	Voûte	Voûte
+Coupe.eglise.XIIe.siecle.2.png	190	60	Comble	Comble
+Coupe.eglise.XIIe.siecle.2.png	252	225	Fenêtre haute	Fenêtre
+Coupe.eglise.XIIe.siecle.2.png	49	240	Arc-boutant	Arc-boutant
+Coupe.eglise.XIIe.siecle.2.png	305	310	Comble du bas-côté	Comble
+Coupe.eglise.XIIe.siecle.2.png	128	445	Pilier	Pilier
+Coupe.eglise.XIIe.siecle.2.png	258	398	Chapiteau	Chapiteau
+Coupe.eglise.XIIe.siecle.2.png	32	400	Contrefort	Contre-fort
+Coupe.eglise.XIIe.siecle.2.png	118	135	Corniche	Corniche
+# Architecture religieuse, fig. 26: "La coupe transversale … fait voir comment les constructeurs étaient arrivés dès les premières années du XIIIe siècle…" (a schema, fig. 25 on IK).
+Coupe.voute.XIIIe.siecle.png	330	60	Poinçon	Poinçon
+Coupe.voute.XIIIe.siecle.png	215	65	Arbalétrier	Arbalétrier
+Coupe.voute.XIIIe.siecle.png	430	168	Entrait	Entrait
+Coupe.voute.XIIIe.siecle.png	330	228	Clef	Clef
+Coupe.voute.XIIIe.siecle.png	455	310	Arc-doubleau	Arc-doubleau. arc-ogive. arc formeret
+Coupe.voute.XIIIe.siecle.png	490	452	Chapiteau	Chapiteau
+Coupe.voute.XIIIe.siecle.png	115	200	Corniche	Corniche
+Coupe.voute.XIIIe.siecle.png	150	520	Colonnette	Colonnette
+Coupe.voute.XIIIe.siecle.png	527	165	Bahut	Bahut
+# Architecture religieuse, fig. 33: "dans la Champagne, où les nefs des églises des bourgs ou villages conservent des charpentes apparentes jusque vers 1220".
+Nef.eglise.Champagne.XIIIe.siecle.png	226	118	Charpente	Charpente
+Nef.eglise.Champagne.XIIIe.siecle.png	200	205	Entrait	Entrait
+Nef.eglise.Champagne.XIIIe.siecle.png	372	230	Fenêtre	Fenêtre
+Nef.eglise.Champagne.XIIIe.siecle.png	395	380	Arcade	Arcade
+Nef.eglise.Champagne.XIIIe.siecle.png	190	525	Chapiteau	Chapiteau
+Nef.eglise.Champagne.XIIIe.siecle.png	400	500	Pilier	Pilier
+Nef.eglise.Champagne.XIIIe.siecle.png	465	600	Base	Base
+Nef.eglise.Champagne.XIIIe.siecle.png	541	302	Pignon	Pignon
+Nef.eglise.Champagne.XIIIe.siecle.png	565	355	Comble du bas-côté	Comble
+Nef.eglise.Champagne.XIIIe.siecle.png	560	480	Bas-côté	Bas-côté
+Nef.eglise.Champagne.XIIIe.siecle.png	300	470	Nef	Nef
+Nef.eglise.Champagne.XIIIe.siecle.png	400	630	Dallage	Dallage
+# Construction — Principes, fig. 20 bis (engraved 21): "on a bandé des arcs extradossés en pierre sur ces cintres, et on a obtenu l’ossature de la voûte"; "les arcs ogives … (c’est ainsi qu’on nomme les arcs diagonaux)", "le point G, qui est la maîtresse clef".
+Ossature.voute.arc.ogive.png	296	64	Maîtresse clef	Clef
+Ossature.voute.arc.ogive.png	228	330	Arc ogive	Arc-doubleau. arc-ogive. arc formeret
+Ossature.voute.arc.ogive.png	42	250	Arc-doubleau	Arc-doubleau. arc-ogive. arc formeret
+Ossature.voute.arc.ogive.png	325	274	Formeret	Formeret
+Ossature.voute.arc.ogive.png	480	232	Formeret	Formeret
+Ossature.voute.arc.ogive.png	212	452	Naissance	Naissance
+# Cathédrale, fig. 4: a bay of the nave of Notre-Dame de Paris, inside.
+Vue.interieure.travee.cathedrale.Paris.png	440	28	Voûte	Voûte
+Vue.interieure.travee.cathedrale.Paris.png	268	175	Fenêtre haute	Fenêtre
+Vue.interieure.travee.cathedrale.Paris.png	345	230	Colonnette	Colonnette
+Vue.interieure.travee.cathedrale.Paris.png	516	300	Chapiteau	Chapiteau
+Vue.interieure.travee.cathedrale.Paris.png	265	340	Rose	Rose
+Vue.interieure.travee.cathedrale.Paris.png	432	470	Œil	Œil
+Vue.interieure.travee.cathedrale.Paris.png	265	600	Triforium	Triforium
+Vue.interieure.travee.cathedrale.Paris.png	270	720	Arcade	Arcade
+Vue.interieure.travee.cathedrale.Paris.png	350	822	Chapiteau	Chapiteau
+Vue.interieure.travee.cathedrale.Paris.png	350	905	Pilier	Pilier
+Vue.interieure.travee.cathedrale.Paris.png	268	840	Bas-côté	Bas-côté
+Vue.interieure.travee.cathedrale.Paris.png	350	985	Base	Base
+# Cathédrale, fig. 3: the same bay, outside.
+Vue.exterieure.travee.cathedrale.Paris.png	350	45	Balustrade	Balustrade
+Vue.exterieure.travee.cathedrale.Paris.png	350	88	Corniche	Corniche
+Vue.exterieure.travee.cathedrale.Paris.png	340	215	Fenêtre haute	Fenêtre
+Vue.exterieure.travee.cathedrale.Paris.png	430	330	Pinacle	Pinacle
+Vue.exterieure.travee.cathedrale.Paris.png	340	335	Couverture	Couverture
+Vue.exterieure.travee.cathedrale.Paris.png	425	510	Contrefort	Contre-fort
+Vue.exterieure.travee.cathedrale.Paris.png	510	500	Fenêtre de la tribune	Fenêtre
+Vue.exterieure.travee.cathedrale.Paris.png	340	672	Arcature	Arcature
+Vue.exterieure.travee.cathedrale.Paris.png	178	640	Gâble	Gâble
+Vue.exterieure.travee.cathedrale.Paris.png	178	850	Chapelle	Chapelle
+Vue.exterieure.travee.cathedrale.Paris.png	510	850	Fenêtre du bas-côté	Fenêtre
+# Cathédrale, fig. 2: Notre-Dame de Paris, cross-section (his letters: C, J, D, E, H, K, M, N, A, B).
+Coupe.transversale.cathedrale.Paris.png	577	230	Fenêtre haute	Fenêtre
+Coupe.transversale.cathedrale.Paris.png	563	385	Rose	Rose
+Coupe.transversale.cathedrale.Paris.png	380	380	Chéneau	Chéneau
+Coupe.transversale.cathedrale.Paris.png	470	322	Comble	Comble
+Coupe.transversale.cathedrale.Paris.png	270	330	Arc-boutant	Arc-boutant
+Coupe.transversale.cathedrale.Paris.png	368	150	Pinacle	Pinacle
+Coupe.transversale.cathedrale.Paris.png	300	548	Arc-boutant inférieur	Arc-boutant
+Coupe.transversale.cathedrale.Paris.png	130	560	Contrefort	Contre-fort
+Coupe.transversale.cathedrale.Paris.png	440	610	Triforium	Triforium
+Coupe.transversale.cathedrale.Paris.png	195	800	Fenêtre du bas-côté	Fenêtre
+Coupe.transversale.cathedrale.Paris.png	557	860	Chapiteau	Chapiteau
+Coupe.transversale.cathedrale.Paris.png	165	695	Gargouille	Gargouille
+# Arc-boutant, fig. 62: Amiens, the flying buttresses of the choir (c. 1260), an aqueduct on the arch.
+Arc.boutant.cathedrale.Amiens.png	109	143	Voûte	Voûte
+Arc.boutant.cathedrale.Amiens.png	241	150	Aqueduc à claire-voie	Arc-boutant
+Arc.boutant.cathedrale.Amiens.png	282	218	Arc-boutant	Arc-boutant
+Arc.boutant.cathedrale.Amiens.png	172	240	Chapiteau	Chapiteau
+Arc.boutant.cathedrale.Amiens.png	169	300	Colonnette	Colonnette
+Arc.boutant.cathedrale.Amiens.png	344	300	Pile intermédiaire	Arc-boutant
+Arc.boutant.cathedrale.Amiens.png	401	290	Seconde volée	Arc-boutant
+Arc.boutant.cathedrale.Amiens.png	453	150	Pinacle	Pinacle
+Arc.boutant.cathedrale.Amiens.png	447	401	Contrefort	Contre-fort
+# Porte, fig. 68: Notre-Dame de Paris, the Porte de la Vierge (façade, left door).
+Porte.de.la.Vierge.cathedrale.Paris.png	320	175	Gâble	Gâble
+Porte.de.la.Vierge.cathedrale.Paris.png	95	470	Voussures	Voussure
+Porte.de.la.Vierge.cathedrale.Paris.png	330	410	Tympan	Tympan
+Porte.de.la.Vierge.cathedrale.Paris.png	235	605	Linteau	Linteau
+Porte.de.la.Vierge.cathedrale.Paris.png	318	652	Dais	Dais
+Porte.de.la.Vierge.cathedrale.Paris.png	318	725	La Vierge	Vierge (sainte)
+Porte.de.la.Vierge.cathedrale.Paris.png	318	830	Trumeau	Trumeau
+Porte.de.la.Vierge.cathedrale.Paris.png	318	925	Socle	Socle
+Porte.de.la.Vierge.cathedrale.Paris.png	115	715	Ébrasement	Ébrasement
+Porte.de.la.Vierge.cathedrale.Paris.png	110	870	Arcature	Arcature
+# Voûte, fig. 29: Senlis cathedral, chapels: the corner pier A in plan, and B in perspective (a' arc-doubleau, b' arc ogive, n).
+Voute.cathedrale.Senlis.png	373	160	Arc-doubleau	Arc-doubleau. arc-ogive. arc formeret
+Voute.cathedrale.Senlis.png	253	160	Arc ogive	Arc-doubleau. arc-ogive. arc formeret
+Voute.cathedrale.Senlis.png	540	190	Voûte	Voûte
+Voute.cathedrale.Senlis.png	432	352	Sommiers	Sommier
+Voute.cathedrale.Senlis.png	418	488	Abaque	Abaque
+Voute.cathedrale.Senlis.png	448	535	Chapiteau	Chapiteau
+Voute.cathedrale.Senlis.png	437	590	Colonne	Colonne
+Voute.cathedrale.Senlis.png	192	468	Pile, en plan	Pilier
+# Chapiteau, fig. 27: Notre-Dame de Paris, capital of the big cylindrical piers of the nave, carved in two courses.
+Chapiteau.cathedrale.Paris.png	156	117	Colonnettes	Colonnette
+Chapiteau.cathedrale.Paris.png	328	205	Base	Base
+Chapiteau.cathedrale.Paris.png	328	343	Abaque	Abaque
+Chapiteau.cathedrale.Paris.png	562	437	Crochet	Crochet
+Chapiteau.cathedrale.Paris.png	234	437	Feuillages	Flore
+Chapiteau.cathedrale.Paris.png	328	484	Corbeille	Corbeille
+Chapiteau.cathedrale.Paris.png	45	395	Lit	Lit
+Chapiteau.cathedrale.Paris.png	328	648	Astragale	Astragale
+Chapiteau.cathedrale.Paris.png	312	705	Colonne	Colonne
+# Base, fig. 13: Poissy, choir: base of a column, its corner griffe and its profile.
+Base.colonne.eglise.Poissy.png	300	355	Griffe	Griffe
+Base.colonne.eglise.Poissy.png	128	213	Tore supérieur	Base
+Base.colonne.eglise.Poissy.png	100	450	Tore inférieur	Base
+Base.colonne.eglise.Poissy.png	385	482	Plinthe carrée	Base
+Base.colonne.eglise.Poissy.png	385	615	Socle	Socle
+Base.colonne.eglise.Poissy.png	578	385	Profil	Profil
+# Rose, fig. 7: Notre-Dame de Paris, the south rose of the transept (1257), outside; his letters A, B, C, E, G, K.
+Rose.transsept.sud.Notre.Dame.Paris.png	165	462	Œil	Œil
+Rose.transsept.sud.Notre.Dame.Paris.png	255	340	Rayons	Rose
+Rose.transsept.sud.Notre.Dame.Paris.png	330	160	Arcature externe	Arcature
+Rose.transsept.sud.Notre.Dame.Paris.png	440	150	Écoinçon aveugle	Rose
+Rose.transsept.sud.Notre.Dame.Paris.png	455	770	Écoinçon ajouré	Rose
+Rose.transsept.sud.Notre.Dame.Paris.png	280	690	Redents	Redent
+Rose.transsept.sud.Notre.Dame.Paris.png	330	950	Arcature ajourée	Arcature
+Rose.transsept.sud.Notre.Dame.Paris.png	65	460	Galerie, en coupe	Galerie
+# Fenêtre, fig. 17: Reims cathedral, a chapel window seen from inside; his letters A, C, D, E, G, H.
+Fenetre.cathedrale.Reims.png	215	150	Voûte	Voûte
+Fenetre.cathedrale.Reims.png	320	265	Formeret	Formeret
+Fenetre.cathedrale.Reims.png	410	228	Archivolte	Archivoltes
+Fenetre.cathedrale.Reims.png	420	335	Redents	Redent
+Fenetre.cathedrale.Reims.png	470	450	Rose	Rose
+Fenetre.cathedrale.Reims.png	365	603	Sommier	Sommier
+Fenetre.cathedrale.Reims.png	240	660	Chapiteau	Chapiteau
+Fenetre.cathedrale.Reims.png	420	730	Verrière	Vitrail
+Fenetre.cathedrale.Reims.png	340	800	Colonnettes	Colonnette
+Fenetre.cathedrale.Reims.png	455	845	Meneau	Meneau
+# Charpente, fig. 23: Mauvesin near Marmande, the open timber roof of the nave, half a truss; his letters A (faîtage), B (liens).
+Charpente.eglise.Mauvesin.png	152	68	Faîtage	Faîtage
+Charpente.eglise.Mauvesin.png	154	115	Lien	Lien
+Charpente.eglise.Mauvesin.png	203	218	Entrait retroussé	Entrait
+Charpente.eglise.Mauvesin.png	202	154	Arbalétrier	Arbalétrier
+Charpente.eglise.Mauvesin.png	152	369	Poinçon	Poinçon
+Charpente.eglise.Mauvesin.png	236	250	Courbe	Ferme (Terme de charpenterie)
+Charpente.eglise.Mauvesin.png	258	520	Entrait	Entrait
+# Clocher, figs. 63 and 64: Senlis cathedral, the south tower (early XIIIth c.) and one of its corner pinnacles; his letters A (escalier), B (tour ronde).
+Clocher.cathedrale.Senlis.png	155	150	Flèche	Flèche
+Clocher.cathedrale.Senlis.png	135	228	Crochets	Crochet
+Clocher.cathedrale.Senlis.png	165	400	Lucarne	Lucarne
+Clocher.cathedrale.Senlis.png	165	612	Étage du beffroi	Beffroi
+Clocher.cathedrale.Senlis.png	222	580	Pinacle	Pinacle
+Clocher.cathedrale.Senlis.png	240	668	Tourelle de l’escalier	Tourelle
+Clocher.cathedrale.Senlis.png	240	815	Escalier	Escalier
+Clocher.cathedrale.Senlis.png	490	360	Pyramide à jour	Pinacle
+Clocher.cathedrale.Senlis.png	560	862	Gargouille	Gargouille
+# Architecture religieuse, fig. 14: aisles vaulted with barrels across the nave (Limoges, Châtillon-sur-Seine, Fontenay); his letters A (arcs-doubleaux des bas côtés), B (murs porte-pannes et contre-forts allégés par des arcs de décharge), C (berceau ogival).
+Nef.eglise.medievale.png	530	372	Arc-doubleau	Arc-doubleau. arc-ogive. arc formeret
+Nef.eglise.medievale.png	122	215	Arc de décharge	Arc de décharge
+Nef.eglise.medievale.png	563	205	Contre-fort	Contre-fort
+Nef.eglise.medievale.png	360	112	Berceau ogival	Voûte
+Nef.eglise.medievale.png	110	150	Comble du bas-côté	Comble
+Nef.eglise.medievale.png	435	441	Pilier	Pilier
+Nef.eglise.medievale.png	300	540	Nef	Nef
+Nef.eglise.medievale.png	95	445	Bas-côté	Bas-côté
+# Travée, fig. 10: Amiens cathedral, a bay of the nave; his letters F (fenêtres hautes), triforium, G (fenêtre du collatéral, arc formeret), D (plan des piliers).
+Travee.cathedrale.Amiens.png	107	395	Fenêtre haute	Fenêtre
+Travee.cathedrale.Amiens.png	172	360	Meneau	Meneau
+Travee.cathedrale.Amiens.png	140	600	Triforium	Triforium
+Travee.cathedrale.Amiens.png	93	140	Formeret	Formeret
+Travee.cathedrale.Amiens.png	409	200	Formeret	Formeret
+Travee.cathedrale.Amiens.png	405	470	Fenêtre du bas-côté	Fenêtre
+Travee.cathedrale.Amiens.png	474	645	Arcature	Arcature
+Travee.cathedrale.Amiens.png	338	321	Chapiteau	Chapiteau
+Travee.cathedrale.Amiens.png	353	809	Pile, en plan	Pilier
+# Chapelle, fig. 36: Reims cathedral, "la vue intérieure de l’une de ces chapelles" (apse chapels): arcature, windows, vault, altar.
+Chapelle.absidale.cathedrale.Reims.png	377	211	Clef	Clef
+Chapelle.absidale.cathedrale.Reims.png	455	165	Voûte	Voûte
+Chapelle.absidale.cathedrale.Reims.png	350	275	Arc ogive	Arc-doubleau. arc-ogive. arc formeret
+Chapelle.absidale.cathedrale.Reims.png	405	105	Arc-doubleau	Arc-doubleau. arc-ogive. arc formeret
+Chapelle.absidale.cathedrale.Reims.png	378	546	Fenêtre	Fenêtre
+Chapelle.absidale.cathedrale.Reims.png	147	404	Chapiteau	Chapiteau
+Chapelle.absidale.cathedrale.Reims.png	142	683	Pilier	Pilier
+Chapelle.absidale.cathedrale.Reims.png	546	767	Arcature	Arcature
+Chapelle.absidale.cathedrale.Reims.png	389	872	Autel	Autel
+Chapelle.absidale.cathedrale.Reims.png	420	960	Dallage	Dallage
+# Clocher, fig. 28: Poissy, the central tower (early XIIth c.): square base with four massive pinacles, octagonal souche, beffroi with twin arcades, timber spire.
+Clocher.Poissy.png	244	255	Flèche	Flèche
+Clocher.Poissy.png	305	405	Corniche	Corniche
+Clocher.Poissy.png	165	560	Étage du beffroi	Beffroi
+Clocher.Poissy.png	268	520	Arcades jumelles	Arcade
+Clocher.Poissy.png	209	815	Pinacle	Pinacle
+Clocher.Poissy.png	61	662	Comble	Comble
+Clocher.Poissy.png	326	927	Fenêtre	Fenêtre
+# Architecture religieuse, fig. 21: Vézelay, the nave (early XIIth c.), "une vue perspective de l’intérieur de cette nef regardant vers l’entrée".
+Nef.eglise.Vezelay.png	408	62	Arc-doubleau	Arc-doubleau. arc-ogive. arc formeret
+Nef.eglise.Vezelay.png	459	214	Voûte d’arête	Voûte
+Nef.eglise.Vezelay.png	184	337	Chapiteau	Chapiteau
+Nef.eglise.Vezelay.png	133	817	Pilier	Pilier
+Nef.eglise.Vezelay.png	235	613	Arcade	Arcade
+Nef.eglise.Vezelay.png	66	133	Fenêtre haute	Fenêtre
+Nef.eglise.Vezelay.png	61	796	Bas-côté	Bas-côté
+Nef.eglise.Vezelay.png	439	847	Porte	Porte
+Nef.eglise.Vezelay.png	306	970	Dallage	Dallage
+# Architecture religieuse, fig. 54: Vézelay, "les deux premières travées de ce chœur (coupe longitudinale)" (c. 1198–1206); the file name says Langres but the text is about Vézelay.
+Choeur.cathedrale.Langres.png	132	107	Arc ogive	Arc-doubleau. arc-ogive. arc formeret
+Choeur.cathedrale.Langres.png	358	137	Formeret	Formeret
+Choeur.cathedrale.Langres.png	253	215	Fenêtre haute	Fenêtre
+Choeur.cathedrale.Langres.png	248	63	Voûte	Voûte
+Choeur.cathedrale.Langres.png	358	452	Triforium	Triforium
+Choeur.cathedrale.Langres.png	188	574	Archivolte	Archivoltes
+Choeur.cathedrale.Langres.png	360	600	Arcade	Arcade
+Choeur.cathedrale.Langres.png	301	691	Chapiteau	Chapiteau
+Choeur.cathedrale.Langres.png	301	772	Colonne monolithe	Colonne
+Choeur.cathedrale.Langres.png	75	753	Pile du transsept	Pilier
+# Chapelle, fig. 40: Amiens cathedral, a chapel of the choir, "une vue extérieure": contreforts with animals, archivoltes over the windows, corniche à crochets.
+Chapelle.cathedrale.Amiens.png	395	600	Contrefort	Contre-fort
+Chapelle.cathedrale.Amiens.png	319	680	Verrière	Vitrail
+Chapelle.cathedrale.Amiens.png	297	276	Archivolte	Archivoltes
+Chapelle.cathedrale.Amiens.png	319	196	Corniche	Corniche
+Chapelle.cathedrale.Amiens.png	658	159	Balustrade	Balustrade
+Chapelle.cathedrale.Amiens.png	196	218	Gargouille	Gargouille
+Chapelle.cathedrale.Amiens.png	244	106	Animal	Animaux
+Chapelle.cathedrale.Amiens.png	350	64	Comble	Comble
+Chapelle.cathedrale.Amiens.png	319	924	Soubassement	Soubassement
+# Pinacle, fig. 6: Rouen cathedral, a pinnacle over the chapels of the nave (c. 1260): "sous le dais que forment les gâbles antérieurs est placée une statue de roi"; "les murs de clôture des chapelles sont en A".
+Pinacle.cathedrale.Rouen.png	347	90	Fleuron	Fleuron
+Pinacle.cathedrale.Rouen.png	306	243	Crochets	Crochet
+Pinacle.cathedrale.Rouen.png	345	292	Gâble	Gâble
+Pinacle.cathedrale.Rouen.png	391	443	Dais	Dais
+Pinacle.cathedrale.Rouen.png	329	591	Statue de roi	Sculpture
+Pinacle.cathedrale.Rouen.png	456	684	Colonnette	Colonnette
+Pinacle.cathedrale.Rouen.png	158	581	Arc-boutant	Arc-boutant
+Pinacle.cathedrale.Rouen.png	243	855	Balustrade	Balustrade
+Pinacle.cathedrale.Rouen.png	472	343	Gargouille	Gargouille
+Pinacle.cathedrale.Rouen.png	317	985	Mur de clôture des chapelles	Chapelle
+# Abside, fig. 1: the apse of the church of Le Thor (Vaucluse), XIIth c., outside: "les absides sont généralement dépourvues de bas-côtés et de chapelles rayonnantes".
+Abside.eglise.du.Thor.png	307	47	Épi	Épi
+Abside.eglise.du.Thor.png	258	140	Couverture	Couverture
+Abside.eglise.du.Thor.png	307	221	Corniche	Corniche
+Abside.eglise.du.Thor.png	331	299	Arcature	Arcature
+Abside.eglise.du.Thor.png	261	319	Chapiteau	Chapiteau
+Abside.eglise.du.Thor.png	393	356	Archivolte	Archivoltes
+Abside.eglise.du.Thor.png	307	405	Fenêtre	Fenêtre
+Abside.eglise.du.Thor.png	353	470	Colonne engagée	Colonne
+Abside.eglise.du.Thor.png	353	577	Base	Base
+# Porche, fig. 11: Ry (Normandy), a wooden porch of the first half of the XVIth c.: "entièrement construit en bois de chêne et repose sur un bahut de pierre"; "un abri donnant sur le cimetière".
+Porche.eglise.Ry.png	308	85	Épi	Épi
+Porche.eglise.Ry.png	262	293	Croupe	Croupe
+Porche.eglise.Ry.png	432	254	Comble	Comble
+Porche.eglise.Ry.png	312	540	Poteau	Poteau
+Porche.eglise.Ry.png	250	463	Baie d’entrée	Porte
+Porche.eglise.Ry.png	362	628	Bahut	Bahut
+Porche.eglise.Ry.png	540	705	Cimetière	Cimetière
+# Porche, fig. 20: Paray-le-Monial, the porch (XIIth c.) in section: a tower over the first bays, "au premier étage, une salle voûtée en berceaux reposant sur des archivoltes"; the nave on the right.
+Porche.eglise.Paray.le.Monial.png	209	91	Flèche	Flèche
+Porche.eglise.Paray.le.Monial.png	187	209	Arcades jumelles	Arcade
+Porche.eglise.Paray.le.Monial.png	273	428	Tour	Clocher
+Porche.eglise.Paray.le.Monial.png	209	584	Archivolte	Archivoltes
+Porche.eglise.Paray.le.Monial.png	205	750	Arcade	Arcade
+Porche.eglise.Paray.le.Monial.png	264	801	Pilier	Pilier
+Porche.eglise.Paray.le.Monial.png	473	473	Fenêtre	Fenêtre
+Porche.eglise.Paray.le.Monial.png	505	600	Nef	Nef

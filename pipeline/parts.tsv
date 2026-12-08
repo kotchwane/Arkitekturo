@@ -1,0 +1,17 @@
+# "Où regardez-vous ?" and the visit pages: the parts of a church, in the order of a visit (the whole building
+# first), each with the articles of the Dictionnaire that treat it. Columns (tab-separated): part name, cover drawing (file name), articles
+# (titles exactly as in the dictionary, separated by |). An article belongs to one part only.
+L’édifice entier	Cathedrale.XIIIe.siecle.png	Cathédrale|Architecture religieuse|Église|Construction — Développement|Architecture|Échelle|Proportion|Trait|Restauration|Architecte|Goût|Unité|Style
+Façade et portails	Porche.cathedrale.Autun.2.png	Façade|Portail|Porte|Porche|Narthex|Parvis|Tympan|Trumeau|Voussure|Archivoltes|Linteau|Jambage|Ébrasement|Vantail|Penture|Gâble|Pignon|Serrurerie
+Nef et élévation	Nef.eglise.Vezelay.png	Nef|Travée|Bas-côté|Collatéral|Transsept|Arcade|Arcature|Triforium|Tribune|Galerie|Basilique
+Piliers et chapiteaux	Chapiteau.eglise.Semur.en.Auxois.png	Pilier|Colonne|Colonnette|Base|Chapiteau|Abaque|Astragale|Corbeille|Fût|Socle|Dosseret|Pilastre|Bague|Crochet|Griffe|Tas de charge
+Voûtes	Voute.eglise.Trinite.Laval.png	Voûte|Construction — Voûtes|Arc-doubleau. arc-ogive. arc formeret|Ogive|Formeret|Arc|Lierne|Tierceron|Clef|Coupole|Cul-de-four|Pendentif|Trompe|Dôme|Sommier|Naissance|Intrados|Extrados|Douelle|Claveau|Pénétration|Arêtier
+Fenêtres et roses	Rose.eglise.abbatiale.Braisne.png	Fenêtre|Meneau|Rose|Rosace|Vitrail|Redent|Trèfle|Quatrefeuille|Trilobe|Œil|Allège|Appui
+Chœur et abside	Abside.eglise.Chauvigny.png	Chœur|Abside|Chevet|Sanctuaire|Chapelle|Crypte|Jubé|Clôture|Chancel
+Autels et mobilier	Autel.Notre.Dame.Paris.png	Autel|Retable|Tabernacle|Cyborium|Custode|Chaire à prêcher|Chaire (siège épiscopal)|Stalle|Miséricorde|Fonts (Baptismaux)|Bénitier|Piscine|Crédence|Tombeau|Sépulcre|Armoire|Buffet (d’orgues)|Siège|Grille|Reposoir|Sacraire|Dallage|Carrelage|Peinture|Lavabo|Menuiserie
+Arcs-boutants et contreforts	Arc.boutant.cathedrale.Amiens.png	Arc-boutant|Contre-fort|Pinacle|Gargouille|Chéneau|Éperon|Construction — Principes
+Murs et corniches	Corniche.cathedrale.Reims.png	Corniche|Bandeau|Larmier|Balustrade|Cordon|Corbeau|Console|Cul-de-lampe|Frise|Appareil|Assise|Soubassement|Contre-courbe|Accolade|Damier|Chaînage|Arc de décharge|Profil
+Charpente et toiture	Charpente.eglise.Mauvesin.png	Charpente|Comble|Couverture|Ardoises|Tuile|Faîtage|Faîtière|Crête|Épi|Ferme (Terme de charpenterie)|Entrait|Arbalétrier|Poinçon|Lucarne|Noue|Croupe|Plomberie|Bahut|Dallage employé comme couverture|Écailles
+Clochers et flèches	Clocher.Isomes.png	Clocher|Flèche|Tour|Tourelle|Abat-sons|Cloche|Coq|Girouette|Escalier|Beffroi|Croix
+Sculpture et images	Sculpture.cathedrale.Saint.Nazaire.Carcassonne.png	Sculpture|Imagerie|Ange|Apôtres|Animaux|Christ(Jésus)|Vierge (sainte)|Jugement dernier|Évangélistes|Zodiaque|Bestiaires|Calvaire|Crucifix|Couronnement de la Vierge|Jessé|Vertu|Église personnifiée|Synagogue|Diable|Enfer|Apocalypse|Création|Arts (libéraux)|Fleuron|Flore|Dais|Niche|Bouton|Arche d’Alliance|Symbole|Armoirie
+Cloître et bâtiments	Cloitre.Noyon.2.png	Cloître|Architecture monastique|Salle|Réfectoire|Dortoir|Sacristie|Trésor|Bibliothèque|Lavatoire|Cuisine

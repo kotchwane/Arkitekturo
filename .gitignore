@@ -1,0 +1,13 @@
+data/raw/
+.venv/
+build/
+.gradle/
+local.properties
+*.iml
+.idea/
+app/src/main/assets/dictionnaire.db
+app/src/main/assets/figures/
+drawings/
+__pycache__/
+data/raw/wikidata-cache/
+app/src/main/assets/church/

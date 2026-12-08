@@ -1,0 +1,90 @@
+package io.github.kotchwane.arkitekturo
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.BitmapFactory
+import android.os.Handler
+import android.os.Looper
+import android.view.ViewGroup
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** The generic church made for the app (church/index.html, built into assets/church by `make data`): his parts of
+ *  the church on a drawing and a 3D model of our own, not his. The page opens his articles through [onArticle]. */
+@SuppressLint("SetJavaScriptEnabled")
+fun churchWebView(context: Context, onArticle: (String) -> Unit, onGone: () -> Unit): WebView = WebView(context).apply {
+    settings.javaScriptEnabled = true
+    // If the page's process dies (out of memory, graphics driver), only the page goes: without this, Android
+    // closes the whole app with it. The caller makes a new one the next time the tab is shown.
+    webViewClient = object : android.webkit.WebViewClient() {
+        override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+            (view.parent as? ViewGroup)?.removeView(view)
+            view.destroy()
+            onGone()
+            return true
+        }
+    }
+    settings.allowFileAccess = false
+    setBackgroundColor(android.graphics.Color.parseColor("#F6F0E3"))
+    val main = Handler(Looper.getMainLooper())
+    addJavascriptInterface(object {
+        @JavascriptInterface fun article(title: String) { main.post { onArticle(title) } }
+    }, "Arkitekturo")
+    // diag: frame rate, quality level and graphics chip under the model, while we tune it for phones
+    loadUrl("file:///android_asset/church/index.html?app")
+}
+
+/** The page under the home screen's bar ("En 3D"). The same WebView each time (kept by the caller), so the
+ *  model is not rebuilt on coming back. */
+@Composable
+fun ChurchView(webView: WebView, modifier: Modifier) {
+    // Its drawing and timers stop while another tab is shown.
+    androidx.compose.runtime.DisposableEffect(webView) {
+        webView.onResume()
+        onDispose { webView.onPause() }
+    }
+    // A new page after a crash: a new view.
+    androidx.compose.runtime.key(webView) {
+        AndroidView(
+            factory = {
+                (webView.parent as? ViewGroup)?.removeView(webView)
+                // The page's own height, not its content's: its bottom panel is fixed to the screen's bottom.
+                webView.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                webView
+            },
+            modifier = modifier.navigationBarsPadding(),
+        )
+    }
+}

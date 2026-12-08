@@ -1,0 +1,84 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+android {
+    namespace = "io.github.kotchwane.arkitekturo"
+    compileSdk = 37
+
+    /* The database and the drawings are stored as they are: the drawings
+     * are WebP (already compressed), and the database is copied out of the
+     * APK on the first launch. */
+    androidResources {
+        noCompress += ['webp']
+    }
+
+    defaultConfig {
+        applicationId = "io.github.kotchwane.arkitekturo"
+        /* Android 8: variable fonts (EB Garamond) and everything Compose needs */
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    /* No encrypted list of the libraries in the APK signature: F-Droid refuses it */
+    dependenciesInfo {
+        includeInApk = false
+    }
+
+    /* The licences shown on the "À propos" screen (licenses/*.txt) go into the APK's assets */
+    sourceSets {
+        main.assets.srcDirs += ['../licenses']
+    }
+
+    /* Release signing (our one key: GitHub, F-Droid and Google Play). Nothing secret is in this repository:
+     *   - the keystore's path is the Gradle property arkitekturo.keystore (in ~/.gradle/gradle.properties),
+     *     its alias arkitekturo.keyAlias (default "arkitekturo");
+     *   - the password comes from the environment variable ARKITEKTURO_KEYSTORE_PASSWORD, or else from the macOS
+     *     Keychain item "arkitekturo-keystore" (security add-generic-password -a "$USER" -s arkitekturo-keystore -w).
+     * Without the property, or with it empty (-Parkitekturo.keystore=), the release build is unsigned: how F-Droid builds it
+     * before comparing it with our signed APK (reproducible build: one signature on GitHub, F-Droid and Google Play). */
+    def keystore = providers.gradleProperty('arkitekturo.keystore').orNull
+    if (keystore) {
+        def password = providers.environmentVariable('ARKITEKTURO_KEYSTORE_PASSWORD').orElse(
+            providers.exec {
+                commandLine 'security', 'find-generic-password', '-a', System.getProperty('user.name'), '-s', 'arkitekturo-keystore', '-w'
+                ignoreExitValue = true
+            }.standardOutput.asText.map { it.trim() }
+        )
+        signingConfigs {
+            release {
+                storeFile = file(keystore)
+                storePassword = password.get()
+                keyAlias = providers.gradleProperty('arkitekturo.keyAlias').getOrElse('arkitekturo')
+                keyPassword = password.get()
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            /* In braces: F-Droid deletes the lines with "signingConfig" (and the signingConfigs block above);
+             * the "if" must stay valid without them */
+            if (keystore) {
+                signingConfig = signingConfigs.release
+            }
+            minifyEnabled = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity-compose:1.13.0'
+    implementation platform('androidx.compose:compose-bom:2026.09.00')
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-core'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+    testImplementation 'junit:junit:4.13.2'
+}

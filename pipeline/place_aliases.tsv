@@ -1,0 +1,38 @@
+# Names Viollet-le-Duc uses for a building without naming its town. Columns (tab-separated):
+# alias	place (as in the Wikisource index)	building name	kind
+# Each line checked against the text; add a line only with a passage that shows it.
+Sainte-Chapelle du Palais	Paris	Sainte-Chapelle	chapelle
+Sainte-Chapelle de Paris	Paris	Sainte-Chapelle	chapelle
+Sainte-Chapelle	Paris	Sainte-Chapelle	chapelle
+Notre-Dame du Port	Clermont	Notre-Dame-du-Port	église
+Mont-Saint-Michel	Mont-Saint-Michel en Mer
+Saint-Michel en mer	Mont-Saint-Michel en Mer
+Louvre	Paris	Château du Louvre	château
+Notre-Dame des Doms	Avignon	Notre-Dame-des-Doms	cathédrale
+Doms	Avignon	Notre-Dame-des-Doms	cathédrale
+Saint-Jean de Latran	Rome	Saint-Jean-de-Latran	église
+Latran	Rome	Saint-Jean-de-Latran	église
+Saint-Leu d’Esserent	Saint-Leu-d’Esserent		
+Esserent	Saint-Leu-d’Esserent		
+Saint-Bertrand de Comminges	Saint-Bertrand-de-Comminges		
+Comminges	Saint-Bertrand-de-Comminges		
+Semur	Semur-en-Auxois		
+Châlons	Chalons-sur-Marne		
+Clermont-Ferrand	Clermont		
+Saint-Jean d’Angély	Saint-Jean-d’Angély		
+Hoh-Kœnigsbourg	Hohen-Koenigsbourg	Château du Haut-Kœnigsbourg	château
+Hohenkœnigsbourg	Hohen-Koenigsbourg	Château du Haut-Kœnigsbourg	château
+Marcouci	Marcoussis		
+Lymoges	Limoges		
+Saint-Denys en France	Saint-Denis		
+Saint-Denis en France	Saint-Denis		
+Coucy-le-Château	Coucy		
+Eu	Eu		
+# Two spellings of one place (the index has one, the text the other).
+Obazine	Obasine		
+Germigny-des-Prés	Germigny-les-Prés		
+Sées	Séez		
+Surgère	Surgères		
+Canterbury	Cantorbéry		
+Bocherville	Boscherville		
+Cuxa	Saint-Michel de Cuxa		

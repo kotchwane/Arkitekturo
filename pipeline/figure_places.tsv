@@ -1,0 +1,147 @@
+# Where a drawing was made, checked by hand against his sentence that calls it, when the file name says
+# nothing or says it wrong. Columns (tab-separated): drawing (file name), place ("Name" or "Name|Département",
+# or "-" to place it nowhere), building (its name in the app, or empty for the town), and, when the drawing
+# holds several figures, the number of the one whose sentence is its caption.
+# Notre-Dame de Paris
+Astragale.XIIe.siecle.2.png	Paris	Cathédrale Notre-Dame
+Astragale.XIIIe.siecle.png	Paris	Cathédrale Notre-Dame
+Balustrade.XIIIe.siecle.2.png	Paris	Cathédrale Notre-Dame
+Archivoltes.XIIIe.siecle.2.png	Paris	Cathédrale Notre-Dame
+Illustration fig3 6 13.png	Paris	Cathédrale Notre-Dame
+Chapiteau.plantin.Notre.Dame.Paris.png	Paris	Cathédrale Notre-Dame	3 bis
+# Sainte-Chapelle (Balustrade, figs. 12, 13 and 26)
+Balustrade.XIIIe.siecle.3.png	Paris	Sainte-Chapelle
+Balustrade.XIIIe.siecle.4.png	Paris	Sainte-Chapelle
+Balustrade.XVe.siecle.3.png	Paris	Sainte-Chapelle
+# Saint-Père-sous-Vézelay is its own village, below Vézelay (Pignon, fig. 8)
+Pignon.eglise.Saint.Pere.Vezelay.png	Saint-Père-Sous-Vézelay	
+# Piscine: fig. 2 is the basin of Montréal (Yonne), not "Montreale"; the drawing called fig. 2 is the plan of
+# Vézelay's (fig. 1)
+Piscine.eglise.Montreale.png	Montréal|Yonne	Église
+Piscine.eglise.abbatiale.Vezelay.png	Vézelay	Église Sainte-Madeleine	1
+# Bague: one plate, fig. 5 from the refectory of the priory of Saint-Martin-des-Champs, fig. 5 bis from a house in Dol
+Bague.colonne.prieure.Saint.Martin.des.Champs.png	Paris	Église Saint-Martin-des-Champs	5
+Bague.colonne.prieure.Saint.Martin.des.Champs.png	Dol		5 bis
+# Chartres (checked 2026-12-07). Colonnette, figs. 4, 5: his note « portail Royal de la cathédrale de Chartres »
+Colonnette.Chartres.png	Chartres	Cathédrale Notre-Dame
+Colonnette.Chartres.2.png	Chartres	Cathédrale Notre-Dame
+# Armature, figs. 3-5, his note: fig. 3 « fenêtre centrale de la façade occidentale de la cathédrale de Chartres », fig. 5 « chapelle de la Vierge de la cathédrale du Mans »
+Armatures.complexes.png	Chartres	Cathédrale Notre-Dame	3
+Armatures.complexes.png	Le Mans	Cathédrale Saint-Julien	5
+# Plafond, fig. 5, A: « une maison de la fin du XVe siècle, à Chartres, rue Saint-Père »
+Plafond.XVe.siecle.Chartres.png	Chartres	Maison
+# Chéneau, fig. 8: his text speaks of Burgundy, the Haute-Marne and the Oise, never Chartres (only the index linked it)
+Cheneau.en.pierre.png	-	
+# Amiens (checked 2026-12-07). The cardinal de la Grange: « un gros contre-fort … au côté nord de la tour septentrionale du portail de la cathédrale d’Amiens » (Sculpture, figs. 77, 78)
+Croquis.statue.cardinal.de.la.Grange.png	Amiens	Cathédrale Notre-Dame
+Statue.cardinal.de.la.Grange.png	Amiens	Cathédrale Notre-Dame
+# Arc-boutant fig. 72: « À la cathédrale d’Amiens, par exemple … de E en F comme de G en F », the letters of the plan
+Arc.boutant.XIIIe.siecle.png	Amiens	Cathédrale Notre-Dame
+# Reims (checked 2026-12-07). Chapelle, figs. 10–12: « la chapelle de l’archevêché » (not a Sainte-Chapelle)
+Plan.sainte.chapelle.Reims.png	Reims	Archevêché
+Coupe.sainte.chapelle.Reims.png	Reims	Archevêché
+# Clocher, fig. 74: « les deux clochers de la façade de la cathédrale de Reims … Nous le donnons ici (74) »
+Clocher.Reims.png	Reims	Cathédrale Notre-Dame
+# Clocher, figs. 75 and 75 bis: « l’église de Saint-Nicaise … Nous donnons (75) l’un de ces deux clochers »; 75 bis is its plan
+Clocher.Reims.2.png	Reims	Église Saint-Nicaise
+Clocher.Reims.3.png	Reims	Église Saint-Nicaise
+# Armoire: one plate; fig. 1 « les chapelles du chœur de l’église abbatiale de Vézelay », fig. 2 « … soubassements du portail de la cathédrale de Reims »
+Armoires.Vezelay.et.Reims.png	Vézelay	Église Sainte-Madeleine	1
+Armoires.Vezelay.et.Reims.png	Reims	Cathédrale Notre-Dame	2
+# Saint-Denis (checked 2026-12-07): drawings filed under the town or « Abbaye » whose sentence names the abbey church
+# Flèche: « la flèche de l’église abbatiale de Saint-Denis »
+Plan.fleche.Saint.Denis.png	Saint-Denis	Église abbatiale
+Fleche.Saint.Denis.png	Saint-Denis	Église abbatiale
+Coupe.fleche.Saint.Denis.png	Saint-Denis	Église abbatiale
+# Profil, fig. 19: « Les parties de l’église abbatiale de Saint-Denis, qui datent de 1240 environ »
+Profils.boudins.abbatiale.Saint.Denis.png	Saint-Denis	Église abbatiale
+# Tombeau, fig. 18: « dans l’église abbatiale de Saint-Denis, la plupart des tombeaux »; figs. 27, 27 bis: « au milieu du chœur des religieux de Saint-Denis »
+Tombeau.Saint.Denis.png	Saint-Denis	Église abbatiale
+Tombe.Charles.le.Chauve.Saint.Denis.2.png	Saint-Denis	Église abbatiale
+Tombe.Charles.le.Chauve.Saint.Denis.png	Saint-Denis	Église abbatiale
+# Astragale, fig. 2, one plate from three churches: « A, de la crypte de l’église Saint-Léger à Soissons ; B, de la crypte de l’église de Saint-Denis en France ; C, de la nef de l’église Saint-Menou »
+Astragale.epoque.carolingienne.png	Saint-Denis	Église abbatiale
+Astragale.epoque.carolingienne.png	Soissons	Église Saint-Léger
+Astragale.epoque.carolingienne.png	Saint-Menoux	Église
+# Autel, figs. 6, 7: the altars of the church; Chœur, fig. 2; Tombeau, fig. 8 (Dagobert, « à l’entrée du sanctuaire »); Triforium, figs. 13, 14
+Autel.abbaye.Saint.Denis.png	Saint-Denis	Église abbatiale
+Autel.matutinal.abbaye.Saint.Denis.png	Saint-Denis	Église abbatiale
+Choeur.abbaye.Saint.Denis.png	Saint-Denis	Église abbatiale
+Tombeau.abbaye.Saint.Denis.png	Saint-Denis	Église abbatiale
+Triforium.abbaye.Saint.Denis.png	Saint-Denis	Église abbatiale
+Triforium.abbaye.Saint.Denis.2.png	Saint-Denis	Église abbatiale
+# Retable, fig. 1: « la petite église de Carrieres-Saint-Denis près Paris »
+Retable.eglise.Carriere.Saint.Denis.png	Carrières-Saint-Denis|Seine-et-Oise	Église
+# Sculpture, fig. 48, filed in Paris by its file name: « Ce chapiteau (fig. 48), provenant de l’église abbatiale de Saint-Denis »
+Chapiteau.eglise.abbatiale.Saint.Denis.Paris.png	Saint-Denis	Église abbatiale
+# Arcature, fig. 23: « les arcatures des tombes refaites par le roi saint Louis à Saint-Denis »
+Arcature.ornement.Saint-Denis.png	Saint-Denis	Église abbatiale
+# Tombeau, fig. 7: the fragment of Dagobert's tomb « sous le cloître de l’église de Suger »
+Tombeau.Dagobert.png	Saint-Denis	Abbaye
+# Paris (checked 2026-12-07). The Sainte-Chapelle's drawings filed under « Palais »: « le plan de la chapelle basse du Palais (1) », « Au premier étage (fig. 2) », « la coupe transversale de la Sainte-Chapelle du Palais (3) »
+Plan.chapelle.basse.palais.Paris.png	Paris	Sainte-Chapelle
+Plan.etage.chapelle.palais.Paris.png	Paris	Sainte-Chapelle
+Coupe.transversale.chapelle.palais.Paris.png	Paris	Sainte-Chapelle
+# Fenêtre fig. 19 « la Sainte-Chapelle haute du Palais »; Pinacle fig. 7 « les contre-forts de la Sainte Chapelle du Palais »; Rose fig. 12 « la rose occidentale de la sainte Chapelle du palais »
+Fenetre.Saint.Chapelle.Palais.Paris.png	Paris	Sainte-Chapelle
+Pinacles.Sainte.Chapelle.Palais.Paris.png	Paris	Sainte-Chapelle
+Rose.Sainte.Chapelle.Palais.Paris.png	Paris	Sainte-Chapelle
+# Crochet fig. 11, despite its file name: his note « De la tour sud de la façade de la cathédrale d’Amiens »
+Crochet.Sainte.Chapelle.Paris.2.png	Amiens	Cathédrale Notre-Dame
+# Palais, figs. 7, 8: « ce palais épiscopal », the bishops of Paris
+Eveche.Paris.2.png	Paris	Évêché
+Eveche.Paris.png	Paris	Évêché
+# Saint-Martin-des-Champs: « le couvent de Saint-Martin des Champs », « chaires de réfectoire … de l’abbaye Saint-Martin-des-Champs », « Celles du réfectoire … Nous donnons l’une d’elles (13) »
+Plan.couvent.Saint.Martin.des.Champs.png	Paris	Église Saint-Martin-des-Champs
+Plan.chaire.Saint.Martin.des.Champs.png	Paris	Église Saint-Martin-des-Champs
+Coupe.chaire.Saint.Martin.des.Champs.png	Paris	Église Saint-Martin-des-Champs
+Chaire.Saint.Martin.des.Champs.png	Paris	Église Saint-Martin-des-Champs
+Clef.voute.Saint.Martin.des.Champs.png	Paris	Église Saint-Martin-des-Champs
+# Saint-Germain-des-Prés (15; Chapelle, 7) and Sainte-Geneviève (14): « l’abbé … fait également reconstruire son abbaye »
+Plan.abbaye.Saint.Germain.des.Pres.png	Paris	Église Saint-Germain-des-Prés
+Plan.chapelle.Vierge.Saint.Germain.des.Pres.png	Paris	Église Saint-Germain-des-Prés
+Plan.abbaye.Sainte.Genevieve.png	Paris	Église Sainte-Geneviève
+# Chapiteau 48 bis « des chapelles absidales de Notre-Dame de Paris »; Arc-doubleau 40 « cathédrale de Paris (40) »
+Chapiteaux.XIIIe.siecle.2..png	Paris	Cathédrale Notre-Dame	48 bis
+Arcs.doubleaux.XIIe.siecle.2.png	Paris	Cathédrale Notre-Dame	40
+# Archivoltes plates: « (18 et 19) … Saint-Père-sous-Vézelay », « Cathédrale de Paris (20) »; « Saint-Severin de Paris (22) », « Saint-Florentin (23) », « Narbonne et … Clermont (21) »
+Archivoltes.Vezelay.et.Paris.png	Paris	Cathédrale Notre-Dame	20
+Archivoltes.Vezelay.et.Paris.png	Saint-Père-Sous-Vézelay	Église	19
+Archivoltes.Clermont.et.Paris.png	Paris	Église Saint-Séverin	22
+Archivoltes.Clermont.et.Paris.png	Saint-Florentin	Église	23
+Archivoltes.Clermont.et.Paris.png	Narbonne	Cathédrale Saint-Just-et-Saint-Pasteur	21
+# The Cordeliers' church has no building of its own: to the town
+Tombeau.eglise.Cordeliers.Paris.png	Paris	
+Plan.tombeau.eglise.Cordeliers.Paris.png	Paris	
+# Diagrams, not buildings: « Soit A B (9) une travée de balustrade »; a frame that twists (Beffroi, 5, 6)
+Balustrade.XIIIe.siecle.png	-	
+Renforcement.beffroi.png	-	
+# Bourges and Laon (checked 2026-12-07)
+# Abside, fig. 6: "à Chartres et à Bourges (6)": the plan is the cathedral choir, double ambulatory and small apse chapels
+Chapelles.absidales.Bourges.png	Bourges	Cathédrale Saint-Étienne
+# Allège, fig. 3: "à la maison de Jacques Cœur à Bourges (3)"
+Allege.maison.Jacques.Coeur.png	Bourges	Hôtel de Jacques Cœur
+# Palais, figs. 9 and 10: "l’évêché de Laon … la chapelle A (figure 9)", "une vue de cette façade extérieure"
+Eveche.Laon.2.png	Laon	Évêché
+Eveche.Laon.png	Laon	Évêché
+# Portique, fig. 1: "Le palais épiscopal de Laon présente … un beau portique" (the évêché, "aujourd’hui palais de justice")
+Portique.palais.episcopal.Laon.png	Laon	Évêché
+# Contre-fort, fig. 12: "les constructeurs de l’église de Saint-Martin de Laon … deux contre-forts A, A (12)"
+Contre.fort.XIIe.siecle.png	Laon	Église Saint-Martin
+# Cloître, figs. 13-16: "le long du flanc sud de la nef de la cathédrale de Laon, un cloître … La fig. 13 présente le plan … de ce cloître"
+Cloitre.Laon.png	Laon	Cathédrale Notre-Dame
+Cloitre.Laon.2.png	Laon	Cathédrale Notre-Dame
+Cloitre.Laon.3.png	Laon	Cathédrale Notre-Dame
+Cloitre.Laon.4.png	Laon	Cathédrale Notre-Dame
+# Clou, figs. 4 and 4 bis: note to "fig. 4 et 4 bis": "De la porte de la chapelle de Saint-Venceslas, à Prague ; de la cathédrale de Laon"
+Clous.forges.png	Prague		4
+Clous.forges.png	Laon	Cathédrale Notre-Dame	4 bis
+# Paris: « Chapelle », made from file names only, is « Sainte-Chapelle »
+Vantaux.Sainte.Chapelle.haute.Paris.png	Paris	Sainte-Chapelle
+# Paris: « Le plan des Jacobins de Paris (24) » is a convent, not an abbey (no building of its own): the town
+Plan.abbaye.Jacobins.Paris.png	Paris	
+# Amiens: Maison fig. 9 bis, « la maison de la rue Saint-Martin d’Amiens »
+Maison.XIIIe.siecle.Amiens.png	Amiens	Maison de la rue Saint-Martin
+# Chartres: Astragale plate of figs. 3 and 4, his notes: fig. 3 « Cathédrale de Langres », fig. 4 « Clocher vieux de la cathédrale de Chartres »
+Astragale.XIIe.siecle.png	Chartres	Cathédrale Notre-Dame	4
+Astragale.XIIe.siecle.png	Langres	Cathédrale Saint-Mammès	3
