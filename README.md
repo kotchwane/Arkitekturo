@@ -1,40 +1,68 @@
 # Arkitekturo
 
-*Lire l'architecture avec Viollet-le-Duc.* A free, offline Android app ([source](https://github.com/kotchwane/Arkitekturo)) for reading Eugène
-Viollet-le-Duc's *Dictionnaire raisonné de l'architecture française du XIe au XVIe siècle*
-(1854–1868), with all its drawings.
+*Lire l'architecture avec Viollet-le-Duc.*
 
-## Status (0.1, in progress)
+A free, offline Android app for exploring and understanding medieval architecture, above all Romanesque and Gothic
+churches, with the architect who studied and restored so many of them: Eugène Viollet-le-Duc, and his *Dictionnaire raisonné de l'architecture
+française du XIe au XVIe siècle* (1854–1868). In front of a portal, a vault or a capital, find what it is called, how
+it was built, when, and where else to see it, in his words and his drawings.
 
-- All 497 articles, from the proofread fr.wikisource transcription; footnotes, links between
-  articles, figure numbers (96 %), accent-insensitive full-text search.
-- All 3,204 drawings, as lossless 8-grey WebP (102 MB; APK 129 MB).
-- A church in 3D, after Viollet-le-Duc's ideal cathedral, outside and inside: its parts open the articles.
+The app is in French, like the *Dictionnaire*.
+
+## What it does
+
+- **Où regarder** — explore a church by its parts. Touch a portal, a rose window or a flying buttress on his ideal
+  cathedral, or a name on one of his drawn churches, and read what he says about it, with his drawings of it.
+- **Lieux** — the churches and towns he writes about (875 places, about 12,000 passages and 2,100 drawings). Each
+  place has its own page: his drawings of it first, grouped by part of the church in the order of a visit, each
+  with the sentence that calls it, then everything he says about it. "Autour de moi" sorts the places by
+  distance.
+- **Articles** — the whole *Dictionnaire*: its 497 articles and 3,204 drawings, with the links between articles,
+  full-text search, and the letters engraved on the drawings (A, B, b′…) linked both ways with the text that
+  explains them.
+- **En 3D** — a church after his ideal cathedral, to turn around and walk into: touching one of its parts opens
+  its article.
+
+No account, no ads, no tracking, no Internet access: everything is in the app. Location is asked only when you
+tap "Autour de moi", and it never leaves the phone.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `app/` | the Android app (Kotlin, Jetpack Compose, no third-party library) |
-| `pipeline/` | Wikisource wikitext → block model → SQLite + WebP drawings (`make data`) |
+| `app/` | the Android app (Kotlin, Jetpack Compose); its assets hold the database and the drawings |
+| `pipeline/` | Wikisource wikitext → block model → SQLite + WebP drawings (`make data`), and the hand-made tables (parts of the church, names on the drawings, places) |
 | `church/` | the church in 3D (one HTML page with three.js), built into the app's assets |
-| `tools/` | download and extraction scripts (dump filter, figure download), the icon generator |
-| `data/raw/`, `build/` | downloaded and generated data (not in git) |
+| `tools/` | download and extraction scripts (dump filter, drawings, Wikidata), the icon generator |
+| `data/raw/`, `drawings/`, `build/` | downloaded and intermediate data (not in git) |
 
 ## Building
+
+The database and the drawings are in git, so the app builds right away:
+
+```sh
+./gradlew :app:assembleDebug
+```
+
+To rebuild them from the sources:
 
 ```sh
 make venv            # once: Python environment (mwparserfromhell, Pillow)
 make dump            # once: extract Viollet-le-Duc's pages from the fr.wikisource dump
 make figures         # download the drawings (slow, resumable)
 make data            # database + drawings into app/src/main/assets
-./gradlew :app:assembleDebug
 ```
 
 ## Sources and licences
 
 - Code: GNU General Public License v3 (`LICENSE`).
-- Text: Viollet-le-Duc (public domain); transcription by fr.wikisource contributors (CC BY-SA 4.0).
-- Drawings: Wikimedia Commons (public domain).
+- Text: Viollet-le-Duc (public domain); transcription by the fr.wikisource contributors, under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The database built from it
+  (`app/src/main/assets/dictionnaire.db`) is under the same licence.
+- Drawings: the *Dictionnaire*'s engravings, from Wikimedia Commons (public domain); the figure numbers, engravers'
+  signatures and notes added to some copies are painted out. The two braces of the colour table in *Vitrail* are
+  by Vieux têtard on Wikimedia Commons, under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- Places: the "Index communes" of the *Dictionnaire* on Wikisource (CC BY-SA 4.0); coordinates and dedications
+  from Wikidata (CC0).
 - Font: EB Garamond (SIL Open Font License, `licenses/OFL-EBGaramond.txt`).
-- three.js r147 (MIT, `licenses/MIT-three.js.txt`), in `vendor/three-r147`, for the generic church in 3D (`church/`).
+- three.js r147 (MIT, `licenses/MIT-three.js.txt`), in `vendor/three-r147`, for the church in 3D.
