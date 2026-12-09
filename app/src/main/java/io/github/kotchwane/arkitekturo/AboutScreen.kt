@@ -64,6 +64,8 @@ private val CREDITS = listOf(
             "Les figures du Dictionnaire, gravées d’après ses dessins, sont dans le domaine public. Les fichiers viennent de " +
                 "Wikimedia Commons ; les numéros de figure, les signatures des graveurs et les notes ajoutées sur certaines copies " +
                 "en ont été effacés.",
+            "Seules exceptions, les deux accolades du tableau des couleurs de l’article Vitrail : des images de Vieux têtard, " +
+                "sous licence Creative Commons Attribution – Partage dans les mêmes conditions 3.0 (CC BY-SA 3.0).",
         ),
         listOf("Les dessins sur Wikimedia Commons" to "https://commons.wikimedia.org/wiki/Category:Dictionnaire_raisonn%C3%A9_de_l%E2%80%99architecture_fran%C3%A7aise_du_XIe_au_XVIe_si%C3%A8cle"),
     ),
