@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" width="120" alt="">
+</p>
+
 # Arkitekturo
 
 *Lire l'architecture avec Viollet-le-Duc.*
@@ -8,6 +12,14 @@ française du XIe au XVIe siècle* (1854–1868). In front of a portal, a vault 
 it was built, when, and where else to see it, in his words and his drawings.
 
 The app is in French, like the *Dictionnaire*.
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="160" alt="Où regarder: his ideal cathedral, its parts to touch">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="160" alt="A drawing with names to touch">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="160" alt="The page of a place: Vézelay">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="160" alt="An article and its drawing">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="160" alt="The church in 3D">
+</p>
 
 ## What it does
 

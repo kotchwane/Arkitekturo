@@ -1,0 +1,1 @@
+First version: explore a church part by part on Viollet-le-Duc’s ideal cathedral, the 875 places he writes about with their drawings, the whole Dictionnaire raisonné (497 articles, 3,204 drawings, search, the drawings’ letters linked to the text) and a church in 3D. Offline, no tracking.

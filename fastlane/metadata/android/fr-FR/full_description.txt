@@ -1,0 +1,10 @@
+Arkitekturo aide à explorer et à comprendre l’architecture médiévale, surtout les églises romanes et gothiques, avec Eugène Viollet-le-Duc et son <i>Dictionnaire raisonné de l’architecture française du XIe au XVIe siècle</i> (1854–1868). Devant un portail, une voûte ou un chapiteau : savoir comment cela s’appelle, comment et quand cela a été bâti, et où en voir d’autres, dans ses mots et ses dessins.
+
+• <b>Où regarder</b> : explorer une église partie par partie. Toucher un portail, une rose ou un arc-boutant sur sa cathédrale idéale, ou un nom sur l’un de ses dessins d’églises, pour lire ce qu’il en dit, avec ses dessins.
+• <b>Lieux</b> : les églises et les villes dont il parle (875 lieux, environ 12 000 passages et 2 100 dessins). Chaque lieu a sa page : ses dessins d’abord, rangés par partie de l’église dans l’ordre d’une visite, puis tout ce qu’il en dit. « Autour de moi » trie les lieux par distance.
+• <b>Articles</b> : tout le <i>Dictionnaire</i>, ses 497 articles et ses 3 204 dessins, avec les renvois, la recherche dans le texte et les lettres gravées sur les dessins (A, B, b′…), reliées au texte qui les explique.
+• <b>En 3D</b> : une église d’après sa cathédrale idéale, à faire tourner et à visiter ; toucher l’une de ses parties ouvre son article.
+
+Sans compte, sans publicité, sans pistage, sans accès à Internet : tout est dans l’application. La position n’est demandée qu’en touchant « Autour de moi », et elle ne quitte pas le téléphone.
+
+Le texte est la transcription de <a href="https://fr.wikisource.org/wiki/Dictionnaire_raisonn%C3%A9_de_l%E2%80%99architecture_fran%C3%A7aise_du_XIe_au_XVIe_si%C3%A8cle">Wikisource</a> (CC BY-SA 4.0), les dessins viennent de Wikimedia Commons (domaine public). Arkitekturo est un logiciel libre, sous licence GNU GPL v3.
