@@ -107,7 +107,7 @@ private fun MapCard(map: PartsMap, parts: List<PartEntry>, introOf: (Int) -> Str
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(6.dp)).background(paper.paper)
             .border(1.dp, paper.rule, RoundedCornerShape(6.dp)).padding(10.dp),
-    ) {
+    ) { OnPaper {
         Text(
             "L’église, partie par partie", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 20.sp,
             color = paper.ink, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp), textAlign = TextAlign.Center,
@@ -134,7 +134,7 @@ private fun MapCard(map: PartsMap, parts: List<PartEntry>, introOf: (Int) -> Str
                 elsewhere.forEach { p -> AssistChip(onClick = { onPart(p) }, label = { Text(p.name) }) }
             }
         }
-    }
+    } }
 }
 
 /** The opening of an article, in his words, between French quotation marks. */

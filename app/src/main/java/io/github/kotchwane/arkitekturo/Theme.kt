@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import android.content.Context
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
@@ -99,6 +100,19 @@ fun ArkitekturoTheme(content: @Composable () -> Unit) {
             // The Surface gives every Text its colour (onBackground), in both themes.
             Surface(color = colors.background, contentColor = colors.onBackground, content = content)
         }
+    }
+}
+
+/** Content laid on the paper (text, chips, buttons inside a drawing's card): the colours of the theme that
+ *  matches the paper, light paper in the dark theme included, ink as the text colour. */
+@Composable
+fun OnPaper(content: @Composable () -> Unit) {
+    val paper = LocalPaper.current
+    val scheme = if (paper.paper.luminance() > 0.5f) lightColors else darkColors
+    // The dimmed paper of the dark theme is darker than the light theme's: outlines a shade stronger.
+    val onDimmed = if (paper.framed && scheme === lightColors) scheme.copy(outline = Color(0xFFA89A82), outlineVariant = Color(0xFFBFB39C)) else scheme
+    MaterialTheme(colorScheme = onDimmed) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides paper.ink, content = content)
     }
 }
 
