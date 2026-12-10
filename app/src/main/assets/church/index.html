@@ -1022,7 +1022,7 @@ function init() {
   // spacing chosen in powers of two so that it stays near 4.5 screen pixels; between two spacings the
   // in-between strokes fade, so zooming never makes the strokes jump.
   // the walls' shading: 0 strokes along the courses, 1 a wash of tone, 2 bare walls (the user's choice; ?wall= to compare)
-  // The look (chosen 2026-12-10: 3): finer, lighter lines; a wash of grey on the walls and in the shadows, the strokes
+  // The look (chosen 2026-12-10: 3): finer, lighter lines; a light wash of grey on the shaded walls only, the strokes
   // lighter over it; the stones seen from afar, their beds and joints coming in together. ?look= to compare: 0 the
   // heavy lines and bare walls before, 1 only the finer lines, 2 and the wash, 4 the finer lines and stones, no wash.
   const LOOK = +(new URLSearchParams(location.search).get("look") ?? 3);
@@ -1086,7 +1086,7 @@ function init() {
       else if (uScale > 0.5) wash = smoothstep(0.75, 0.3, lum) * 0.3;
       // glass: a dark wash of colour seen from outside, the lead lattice drawn below
       else if (uGlass > 0.5) wash = 0.46;
-      else if (wall && WALL_STYLE == 1) wash = (LOOK == 2 || LOOK == 3) ? 0.07 + smoothstep(0.98, 0.35, lum) * 0.3 : smoothstep(0.95, 0.3, lum) * 0.5;   // a wash of tone, no strokes
+      else if (wall && WALL_STYLE == 1) wash = LOOK == 3 ? smoothstep(0.95, 0.45, lum) * 0.26 : LOOK == 2 ? 0.07 + smoothstep(0.98, 0.35, lum) * 0.3 : smoothstep(0.95, 0.3, lum) * 0.5;   // a wash of tone, no strokes
       else if (wall && WALL_STYLE == 2) wash = smoothstep(0.45, 0.15, lum) * 0.35;    // bare walls, only the darkest toned
       // piers, shafts and capitals: no strokes; a light tone on the side away from the light, so they read round;
       // their stones are drawn below
@@ -1096,7 +1096,7 @@ function init() {
         h = max(h, hatch(p, wall ? 0.0 : -0.7, 4.5, 0.08 + 0.38 * k2) * k2);
         h = max(h, hatch(p, 0.0, 3.4, 0.1 + 0.4 * k3) * k3);
         // looks 2 and 3: the shadow carried by a grey tone, the strokes lighter over it
-        if (LOOK == 2 || LOOK == 3) { wash = max(wash, smoothstep(0.92, 0.25, lum) * 0.3); h *= 0.55; }
+        if (LOOK == 2 || LOOK == 3) { wash = max(wash, smoothstep(0.92, 0.25, lum) * (LOOK == 3 ? 0.22 : 0.3)); h *= 0.55; }
       }
       // slates: courses 0.3 m apart up the slope, slates 0.32 m wide, joints staggered; the bottom edges stay longest
       if (uSlate > 0.5) {
