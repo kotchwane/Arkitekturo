@@ -1963,10 +1963,16 @@ function init() {
   // columns and, between them, four thinner ones ringed at mid-height (as at Chartres and Bourges); each with its
   // moulded base and its capital of crockets; the core's capital, two rows of crockets over a
   // band of leaves; an octagonal moulded abacus. The plinth is lighter: seen grazing, it would speckle with hatching.
-  const PIERS = [];
-  function pierAt(x, z, r = .72, { top = 11.2 } = {}) {
-    PIERS.push([x, z, r + .5]);
-    const cap = top - 1.4, key = "piliers", sr = Math.max(.16, r * .29), sr2 = sr * .58, cr = [], H = cap - .95;
+  const PIERS = [], pierCache = {};
+  // (built once per size at the origin and stamped in place: thirty piers, four kinds)
+  function pierAt(x0, z0, r = .72, { top = 11.2 } = {}) {
+    PIERS.push([x0, z0, r + .5]);
+    const id = r + ":" + top;
+    if (!pierCache[id]) pierCache[id] = makeProto(() => pierBody(r, top));
+    stamp(pierCache[id], Tm(x0, 0, z0));
+  }
+  function pierBody(r, top) {
+    const x = 0, z = 0, cap = top - 1.4, key = "piliers", sr = Math.max(.16, r * .29), sr2 = sr * .58, cr = [], H = cap - .95;
     add(new THREE.CylinderGeometry(r + .44, r + .48, .42, 8).rotateY(Math.PI / 8).translate(x, .21, z), key, { tone: 1.3 });
     add(new THREE.CylinderGeometry(r + .3, r + .34, .3, 8).rotateY(Math.PI / 8).translate(x, .57, z), key, { tone: 1.3 });
     add(new THREE.CylinderGeometry(r, r, H, 16, 1, true).translate(x, .95 + H / 2, z), key, { angle: 40 });
@@ -2030,6 +2036,7 @@ function init() {
   // A blind arcade along the inside of a wall, as in his bays of Amiens and Notre-Dame (ARCATURE): a stone bench,
   // trefoiled arches on colonnettes, a small oculus between two arches, a sill course at `top`. The wall's inner face
   // is at depth d0; s is the side the church is on (-1 or 1). Optionally, between bays, a wall shaft up to the ribs.
+  const arcCache = {};
   function arcature(origin, aAxis, len, { t0 = 0, d0 = 0, s = -1, top = 3.9, bays = 0, shafts = false, key = "bascotes" } = {}) {
     const L = local(origin, aAxis), P = g => place(g, origin, aAxis), dd = d => d0 + s * d, ar = [];
     const nbw = bays || Math.max(1, Math.round(len / BAY)), bl = len / nbw, k = (top - .45) / 3.45;
@@ -2038,9 +2045,10 @@ function init() {
     add(P(new THREE.BoxGeometry(len, .2, .24).translate(t0 + len / 2, top, dd(.12))), key);
     for (let i = 0; i < nbw; i++) {
       const t = t0 + i * bl, n = Math.max(2, Math.round((bl - 1) / 1.3)), m = Math.min(.5, bl * .12), w = (bl - 2 * m) / n;
-      for (let j = 0; j <= n; j++) { const x = t + m + j * w;
-        add(P(new THREE.CylinderGeometry(.07, .07, cap - .45, 6).translate(x, (.45 + cap) / 2, dd(.14))), key, { angle: 50 });
-        add(P(new THREE.BoxGeometry(.24, .16, .24).translate(x, cap + .02, dd(.14))), key); }
+      const cid = "col" + cap.toFixed(3);
+      if (!arcCache[cid]) arcCache[cid] = makeProto(() => { add(new THREE.CylinderGeometry(.07, .07, cap - .45, 6).translate(0, (.45 + cap) / 2, 0), "*", { angle: 50 });
+        add(new THREE.BoxGeometry(.24, .16, .24).translate(0, cap + .02, 0), "*"); });
+      for (let j = 0; j <= n; j++) { const x = t + m + j * w; stamp(arcCache[cid], frame(origin, aAxis).multiply(Tm(x, 0, dd(.14))), key); }
       for (let j = 0; j < n; j++) { const c = t + m + (j + .5) * w, hw = w / 2 - .1, at = ([u, v]) => L(u, v, dd(.02));
         polyline(arch(c, hw, sp, rise, 6).map(at), ar);
         polyline(arch(c - hw * .5, hw * .5, sp, rise * .46, 4).map(at), ar);     // the trefoil: two cusps inside the arch
@@ -2666,7 +2674,8 @@ function init() {
     ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(inside ? pickables.concat(ground) : pickables, false).find(h => !cut || !isCutAway(h.point));
-    if (inside && hit && hit.object === ground) { walkTo(hit.point); return; }
+    // a tap on the floor: walk there, and let go of the part chosen before
+    if (inside && hit && hit.object === ground) { if (current) select(null); walkTo(hit.point); return; }
     const key = hit ? hit.object.userData.key : null;
     if (!key || !REG[key]) { select(null); return; }
     // the farther the camera, the larger the zone: the façade, then its portals, then the portals' statues
