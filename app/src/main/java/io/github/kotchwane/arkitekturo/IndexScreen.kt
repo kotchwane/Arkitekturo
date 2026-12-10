@@ -98,9 +98,11 @@ fun IndexScreen(
     // The search field and the tabs: on top of the list, or of the generic church.
     val bar: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+            // the search field, and À propos at its right: on every tab, even once the title has scrolled away
+            Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = query, onValueChange = { query = it }, singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp),
+                modifier = Modifier.weight(1f),
                 placeholder = { Text(if (tab == 1) "Chercher une ville, une église…" else "Chercher un mot…", maxLines = 1) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
@@ -112,6 +114,10 @@ fun IndexScreen(
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 ),
             )
+                IconButton(onClick = onAbout) {
+                    Icon(Icons.Outlined.Info, contentDescription = "À propos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             PrimaryTabRow(selectedTabIndex = listOf(2, 0, 1, 3).indexOf(tab), containerColor = MaterialTheme.colorScheme.background) {
                 HomeTab("Où regarder", tab == 2) { tab = 2 }
                 HomeTab("Articles", tab == 0) { tab = 0 }
@@ -135,7 +141,7 @@ fun IndexScreen(
         if (!searching) item(key = "hero") {
             // Only the title: "Où regarder" opens on the drawing of his cathedral, and a band of it above the other
             // tabs made them jump when chosen.
-            Hero(onAbout = onAbout)
+            Hero()
         }
         stickyHeader(key = "bar") { bar() }
         when {
@@ -186,16 +192,10 @@ private fun HomeTab(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Hero(onAbout: () -> Unit) {
+private fun Hero() {
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp)) {
-            // the title, and the credits (À propos) at its right
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Arkitekturo", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 34.sp, modifier = Modifier.weight(1f))
-                IconButton(onClick = onAbout) {
-                    Icon(Icons.Outlined.Info, contentDescription = "À propos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            Text("Arkitekturo", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 34.sp)
             Text(
                 buildAnnotatedString {
                     val sup = SpanStyle(baselineShift = androidx.compose.ui.text.style.BaselineShift.Superscript, fontSize = 0.7.em)
