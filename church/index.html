@@ -1023,7 +1023,7 @@ function init() {
     #define WALL_STYLE ${WALL_STYLE}
     #include <clipping_planes_pars_fragment>
     uniform vec3 uPaper, uInk, uAcc, uHiPaper, uLight;
-    uniform float uSel, uTone, uPoche, uCourse, uSlate, uGlass, uScale, uPave, uGlow;
+    uniform float uSel, uTone, uPoche, uCourse, uSlate, uGlass, uScale, uPave, uGlow, uColumn;
     uniform vec3 uFoot;
     uniform vec4 uBmin[8], uBmax[8];
     uniform int uBn;
@@ -1079,6 +1079,15 @@ function init() {
       else if (uGlass > 0.5) wash = 0.46;
       else if (wall && WALL_STYLE == 1) wash = smoothstep(0.95, 0.3, lum) * 0.5;          // a wash of tone, no strokes
       else if (wall && WALL_STYLE == 2) wash = smoothstep(0.45, 0.15, lum) * 0.35;    // bare walls, only the darkest toned
+      // piers, shafts and capitals: upright strokes, as an engraver shades a column, closer and darker toward
+      // the side away from the light (the horizontal coordinate along the face; where it switches from x to z the
+      // break falls along a stroke and does not show)
+      else if (uColumn > 0.5 && a.y < 0.5) {
+        vec2 q = vec2(a.x > a.z ? vW.z : vW.x, vW.y);
+        h = max(h, hatch(q, 0.0, 5.0, 0.06 + 0.36 * k1) * k1);
+        h = max(h, hatch(q * 2.0, 0.0, 5.0, 0.08 + 0.4 * k2) * k2 * 0.9);
+        h = max(h, hatch(q, 1.5708, 3.4, 0.1 + 0.4 * k3) * k3);
+      }
       else {
         h = max(h, hatch(p, wall ? 1.5708 : 0.95, 4.5, 0.08 + 0.4 * k1) * k1);
         h = max(h, hatch(p, wall ? 0.0 : -0.7, 4.5, 0.08 + 0.38 * k2) * k2);
@@ -1191,7 +1200,7 @@ function init() {
         uSlate: { value: key === "toit" && tone >= .9 ? 1 : 0 },
         uGlass: { value: (key === "fenetres" || key === "roses") && tone < .5 ? 1 : 0 },
         uScale: { value: key === "fleches" && tone >= .9 ? 1 : 0 },
-        uPave: { value: key === "sol" ? 1 : 0 }, uGlow: GLOW, uFoot: { value: new THREE.Vector3(XA, XC, XQ) } } });
+        uPave: { value: key === "sol" ? 1 : 0 }, uColumn: { value: key === "piliers" || key === "chapiteaux" ? 1 : 0 }, uGlow: GLOW, uFoot: { value: new THREE.Vector3(XA, XC, XQ) } } });
     return pm.surf[id];
   }
   const allSurf = () => Object.values(partMats).flatMap(pm => Object.values(pm.surf));
@@ -1329,6 +1338,10 @@ function init() {
     f.push(-.22, 1.3, .16, .22, 1.3, .16);                 // the hem of the mantle across the shoulders
     f.push(-.23, 1.36, .17, 0, 1.08, .17, .23, 1.36, .17, 0, 1.08, .17, -.08, 1.12, .17, .08, 1.12, .17);  // arms folded, hands joined
     f.push(-.2, .92, .17, .2, .92, .17);                    // the belt
+    // the head: its outline seen from the front and the side, the hair falling to the shoulders
+    polyline(circle([0, 1.67], .15, 12).concat([[.15, 1.67]]).map(([x, y]) => [x, y, .03]), f);
+    polyline(circle([0, 1.67], .15, 12).concat([[.15, 1.67]]).map(([zz, y]) => [.03, y, zz]), f);
+    f.push(-.13, 1.72, .1, -.15, 1.52, .08, .13, 1.72, .1, .15, 1.52, .08, -.05, 1.66, .15, .05, 1.66, .15);
     addLines(f, "*", true);
   });
   const STATUE = statueOf(), STATUE_IN = statueOf(1.4);
@@ -1939,7 +1952,7 @@ function init() {
 
   // A pier as at Amiens and Reims (his "pilier cantonné"), slender as theirs: a round core with four engaged
   // columns and, between them, four thinner ones ringed at mid-height (as at Chartres and Bourges); each with its
-  // moulded base, its spurs on the plinth and its capital of crockets; the core's capital, two rows of crockets over a
+  // moulded base and its capital of crockets; the core's capital, two rows of crockets over a
   // band of leaves; an octagonal moulded abacus. The plinth is lighter: seen grazing, it would speckle with hatching.
   const PIERS = [];
   function pierAt(x, z, r = .72, { top = 11.2 } = {}) {
@@ -1971,9 +1984,6 @@ function init() {
       if (ringed) add(new THREE.CylinderGeometry(rad + .05, rad + .05, .1, 8, 1, true).translate(sx, .95 + H * .5, sz), key, { angle: 50 });
       add(new THREE.CylinderGeometry(rad + .2, rad + .02, .85, 8, 1, true).translate(sx, cap + .45, sz), "chapiteaux", { angle: 40 });
       for (let k = -1; k <= 1; k++) crocket(sx, sz, rad, a + k * .8, cap + .2, .6, .5);
-      // a spur (griffe) of leaves from the base's torus to the corner of the plinth
-      const q0 = rc + rad + .1, q1 = r + .46, P = (q, y, da = 0) => [x + Math.cos(a + da) * q, y, z + Math.sin(a + da) * q];
-      polyline([P(q0, .9, -.06), P((q0 + q1) / 2, .78, -.1), P(q1, .73), P((q0 + q1) / 2, .78, .1), P(q0, .9, .06)], cr);
     };
     for (let i = 0; i < 4; i++) col(i * Math.PI / 2, r, sr, false);
     for (let i = 0; i < 4; i++) col(i * Math.PI / 2 + Math.PI / 4, r + sr2 * .2, sr2, true);
