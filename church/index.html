@@ -997,10 +997,10 @@ function init() {
   /* ---- materials: one set per part, so a part can be highlighted ---- */
   // The cut splits the church along its axis: the south half is taken away, the inside seen from there.
   // (Just off the axis, so that the ridge, the keystones and the axis lines stay whole.)
-  // The west front (its towers and porches, x < 0) stays whole: cutting through its overlapping blocks flickered.
-  const CUT_Z = 0.3, CUT_X = 0.2;
-  const clips = [new THREE.Plane(new THREE.Vector3(0, 0, -1), CUT_Z), new THREE.Plane(new THREE.Vector3(-1, 0, 0), CUT_X)];
-  const isCutAway = p => p.z > CUT_Z && p.x > CUT_X;
+  // The west front is cut too (kept whole until 2026-12-10).
+  const CUT_Z = 0.3;
+  const clips = [new THREE.Plane(new THREE.Vector3(0, 0, -1), CUT_Z)];
+  const isCutAway = p => p.z > CUT_Z;
   const LIGHT = new THREE.Vector3(-0.55, 0.78, 0.42).normalize();
   const sizeV = new THREE.Vector2(1, 1);
   const vert = `

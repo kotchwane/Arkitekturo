@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -136,7 +138,9 @@ fun IndexScreen(
     // first drawing and the upload of the model to the graphics chip are done before its tab is opened: they were
     // what made it slow to open. Same place in the tree in both cases, so it is never detached in between.
     if (showChurch || churchReady) Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
-        if (showChurch) bar()
+        // the bar there too while hidden (invisible, out of TalkBack's way), so that the 3D view keeps its size when
+        // its tab is opened: resized, the page had to draw the whole model again at that moment
+        Box(if (showChurch) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) { bar() }
         ChurchView(churchView(), Modifier.fillMaxWidth().weight(1f), hidden = !showChurch)
     }
     if (!showChurch) LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), state = listState, contentPadding = endPadding()) {
