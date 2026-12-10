@@ -8,20 +8,23 @@
 <title>Église générique, version 2</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* One phone column, like the app. The drawing and the 3D view are a sheet of paper: light in both themes. */
+/* One phone column, like the app. The drawing and the 3D view are a sheet of paper: light in both themes,
+   dimmed in the dark one so that it does not glare at night (as the app's drawings). */
 :root {
   --bg: #F6F0E3; --surface: #EDE5D4; --fg: #34281E; --muted: #6E5F52; --rule: #DDD3C1;
-  --accent: #9A2A1C; --on-accent: #FFF8EE; --accent-soft: #F1DCD2;
-  --sheet: #F6F0E3; --sheet-ink: #34281E; --sheet-accent: #9A2A1C;
+  --accent: #1F4E8C; --on-accent: #FFF8EE; --accent-soft: #DCE4EE;
+  --sheet: #F6F0E3; --sheet-ink: #34281E; --sheet-accent: #1F4E8C;
   --serif: "EB Garamond", Garamond, "Times New Roman", serif;
   --ui: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #1B1613; --surface: #28201B; --fg: #EEE4D6; --muted: #B3A594; --rule: #3B312A;
-  --accent: #E7A08B; --on-accent: #241814; --accent-soft: #4A2C25; color-scheme: dark; } }
+  --bg: #1A1613; --surface: #26201B; --fg: #EEE4D6; --muted: #B3A594; --rule: #3B312A;
+  --accent: #8DB3E6; --on-accent: #17181B; --accent-soft: #263448; color-scheme: dark; }
+  :root:not([data-theme="light"]) .paper { filter: brightness(.9) sepia(.06); } }
 :root[data-theme="dark"] {
-  --bg: #1B1613; --surface: #28201B; --fg: #EEE4D6; --muted: #B3A594; --rule: #3B312A;
-  --accent: #E7A08B; --on-accent: #241814; --accent-soft: #4A2C25; color-scheme: dark; }
+  --bg: #1A1613; --surface: #26201B; --fg: #EEE4D6; --muted: #B3A594; --rule: #3B312A;
+  --accent: #8DB3E6; --on-accent: #17181B; --accent-soft: #263448; color-scheme: dark; }
+:root[data-theme="dark"] .paper { filter: brightness(.9) sepia(.06); }
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--serif); font-size: 18px; line-height: 1.45;
@@ -66,15 +69,15 @@ figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 8
 #drawing .eo  { fill-rule: evenodd; }
 #drawing .bk  { fill: none; stroke: #34281E; stroke-linecap: round; stroke-linejoin: round; }
 #drawing .bp  { fill: none; stroke: #F6F0E3; stroke-linecap: round; stroke-linejoin: round; }
-#drawing .axis{ fill: none; stroke: #8E3024; stroke-width: .14; }
-#drawing .side{ font-family: var(--ui); font-size: 1.05px; fill: #8E3024; letter-spacing: .14px; font-weight: 600; }
+#drawing .axis{ fill: none; stroke: #1F4E8C; stroke-width: .14; }
+#drawing .side{ font-family: var(--ui); font-size: 1.05px; fill: #1F4E8C; letter-spacing: .14px; font-weight: 600; }
 #drawing .let { font-family: var(--serif); font-style: italic; font-size: 1.75px; fill: #34281E; stroke: #F6F0E3;
   stroke-width: .45; paint-order: stroke; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-#drawing .let.on { fill: #9A2A1C; font-weight: 600; }
+#drawing .let.on { fill: #1F4E8C; font-weight: 600; }
 #drawing .cap { font-family: var(--ui); font-size: .95px; fill: #34281E; letter-spacing: .08px; }
 #drawing .hit { fill: transparent; stroke: none; cursor: pointer; outline: none; }
-#drawing .hit:focus-visible { fill: rgba(154, 42, 28, .12); stroke: #9A2A1C; stroke-width: .3; }
-#drawing .hilite { fill: rgba(154, 42, 28, .2); stroke: #9A2A1C; stroke-width: .22; stroke-linejoin: round;
+#drawing .hit:focus-visible { fill: rgba(31, 78, 140, .12); stroke: #1F4E8C; stroke-width: .3; }
+#drawing .hilite { fill: rgba(31, 78, 140, .2); stroke: #1F4E8C; stroke-width: .22; stroke-linejoin: round;
   mix-blend-mode: multiply; pointer-events: none; }
 
 .legend[hidden] { display: none; }
@@ -96,7 +99,7 @@ figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 8
 .tools button, .walk button { pointer-events: auto; flex: none; border: 1px solid #DDD3C1; background: #F6F0E3; color: #34281E; border-radius: 999px;
   padding: 7px 14px; font-family: var(--ui); font-size: 14px; font-weight: 500; min-height: 38px; cursor: pointer;
   display: inline-flex; align-items: center; gap: 8px; }
-.walk button[aria-pressed="true"], .tools button[aria-pressed="true"] { background: #9A2A1C; border-color: #9A2A1C; color: #FFF8EE; }
+.walk button[aria-pressed="true"], .tools button[aria-pressed="true"] { background: #1F4E8C; border-color: #1F4E8C; color: #FFF8EE; }
 .tools .sw { width: 26px; height: 15px; border-radius: 8px; border: 1.5px solid currentColor; position: relative; }
 .tools .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; transition: left .15s; }
 .tools button[aria-pressed="true"] .sw::after { left: 13px; }
@@ -115,7 +118,8 @@ figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 8
 .panel .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--rule); margin: 0 auto 8px; }
 .panel .top { display: flex; align-items: flex-start; gap: 8px; }
 .panel .names { flex: 1; min-width: 0; }
-.panel h2 { margin: 0; font-size: 27px; font-weight: 500; line-height: 1.15; color: var(--accent); text-wrap: balance; }
+.panel h2::after { content: ""; display: block; width: 38px; height: 2px; margin-top: 6px; background: #C9A24A; }
+.panel h2 { margin: 0; font-size: 27px; font-weight: 500; line-height: 1.15; color: var(--fg); text-wrap: balance; }
 .panel .meta { margin: 3px 0 0; font-family: var(--ui); font-size: 13px; color: var(--muted); }
 .panel .x { flex: none; width: 40px; height: 40px; border-radius: 20px; border: 0; background: var(--surface); cursor: pointer;
   display: grid; place-items: center; }
@@ -1182,7 +1186,7 @@ function init() {
     if (!pm.surf[id]) pm.surf[id] = new THREE.ShaderMaterial({
       vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide, clipping: true, extensions: { derivatives: true },
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
-      uniforms: { uPaper: { value: C("#F6F0E3") }, uInk: { value: C("#34281E") }, uAcc: { value: C("#9A2A1C") }, uHiPaper: { value: C("#EFD3C6") },
+      uniforms: { uPaper: { value: C("#F6F0E3") }, uInk: { value: C("#34281E") }, uAcc: { value: C("#1F4E8C") }, uHiPaper: { value: C("#D3DEEC") },
         ...SELU, uLight: { value: LIGHT }, uSel: { value: 0 }, uTone: { value: tone }, uPoche: { value: poche },
         uCourse: { value: tone === 1 && poche === 1 && !NO_COURSES.includes(key) ? 1 : 0 },
         uSlate: { value: key === "toit" && tone >= .9 ? 1 : 0 },
@@ -2246,7 +2250,7 @@ function init() {
   finalize();
 
   /* ---- interaction ---- */
-  const INK_OFF = new THREE.Color(0x34281E).toArray(), INK_ON = new THREE.Color(0x9A2A1C).toArray();
+  const INK_OFF = new THREE.Color(0x34281E).toArray(), INK_ON = new THREE.Color(0x1F4E8C).toArray();
   function apply(id) {
     // a part from the list of parts: that part all over the church; else a zone
     const z = !id ? null : REG[id] ? { level: "key", key: id, boxes: [zbox(-ZB, ZB, -ZB, ZB)], keyOK: k => k === id } : ZONES[id];

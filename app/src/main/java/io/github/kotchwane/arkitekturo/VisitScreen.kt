@@ -232,7 +232,8 @@ fun PlaceScreen(
 private fun PartHead(s: VisitPart) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 6.dp)) {
-        Text(s.name, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 27.sp, lineHeight = 31.sp, color = colors.primary)
+        Text(s.name, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 27.sp, lineHeight = 31.sp)
+        TitleRule()
         val meta = buildAnnotatedString {
             s.centuries.forEachIndexed { i, c -> if (i > 0) append(", "); appendWithCenturies(c) }
             val rest = listOfNotNull(
@@ -250,6 +251,7 @@ private fun PartHead(s: VisitPart) {
 private fun BlockHead(title: String, lead: String) {
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 4.dp)) {
         Text(title, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 26.sp)
+        TitleRule()
         Text(lead, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
