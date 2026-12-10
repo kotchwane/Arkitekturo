@@ -8,6 +8,10 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import android.content.Context
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.WindowInsets
@@ -43,6 +47,20 @@ private val lightPaper = Paper(paper = Color(0xFFF6F0E3), ink = Color(0xFF34281E
 private val darkPaper = Paper(paper = Color(0xFFDDD1B8), ink = Color(0xFF2A2018), accent = Color(0xFF1F4E8C), rule = Color(0xFF3A3129), letterText = Color(0xFF8DB3E6),
     screen = Color(0xFF1A1613), onScreen = Color(0xFFECE2D0))
 
+/** The other dark theme, "à la craie": the drawings inverted, light lines on dark paper. Striking and restful at
+ *  night, but the engravings' shading is reversed, so it is a choice in À propos, not the default. */
+private val chalkPaper = Paper(paper = Color(0xFF221C17), ink = Color(0xFFE6DAC2), accent = Color(0xFF8DB3E6), rule = Color(0xFF3A3129),
+    mark = Color(0xFF8DB3E6), letterText = Color(0xFF8DB3E6), screen = Color(0xFF1A1613), onScreen = Color(0xFFECE2D0))
+
+/** How the drawings look in the dark theme: on dimmed paper (as printed, the default) or à la craie. Saved on the phone. */
+object Appearance {
+    var chalk by mutableStateOf(false)
+        private set
+    private fun prefs(context: Context) = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
+    fun load(context: Context) { chalk = prefs(context).getBoolean("chalk", false) }
+    fun setChalk(context: Context, on: Boolean) { chalk = on; prefs(context).edit().putBoolean("chalk", on).apply() }
+}
+
 private val lightColors = lightColorScheme(
     primary = Color(0xFF1F4E8C), onPrimary = Color(0xFFFBF8F1),
     secondaryContainer = Color(0xFFDCE4EE), onSecondaryContainer = Color(0xFF13304F),
@@ -75,7 +93,7 @@ val Garamond = FontFamily(
 @Composable
 fun ArkitekturoTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
-    androidx.compose.runtime.CompositionLocalProvider(LocalPaper provides if (dark) darkPaper else lightPaper) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalPaper provides if (!dark) lightPaper else if (Appearance.chalk) chalkPaper else darkPaper) {
         val colors = if (dark) darkColors else lightColors
         MaterialTheme(colorScheme = colors) {
             // The Surface gives every Text its colour (onBackground), in both themes.

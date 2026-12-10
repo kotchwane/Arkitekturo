@@ -3,6 +3,11 @@ package io.github.kotchwane.arkitekturo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -144,6 +149,7 @@ fun AboutScreen(onBack: () -> Unit) {
                     )
                 }
             }
+            item(key = "night") { NightChoice() }
             CREDITS.forEach { c ->
                 item(key = c.title) {
                     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
@@ -172,6 +178,35 @@ fun AboutScreen(onBack: () -> Unit) {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** The dark theme's drawings: as printed, or à la craie. */
+@Composable
+private fun NightChoice() {
+    val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
+        Text("En mode sombre", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
+        Text("Quand le téléphone est en mode sombre, afficher les dessins :", fontFamily = Garamond, fontSize = 17.sp, lineHeight = 24.sp,
+            modifier = Modifier.padding(top = 6.dp))
+        listOf(
+            Triple(false, "Sur papier", "Tels qu’ils ont été gravés et imprimés, sur un papier atténué."),
+            Triple(true, "À la craie", "Traits clairs sur fond sombre : plus reposant la nuit, mais ombres et lumières sont inversées."),
+        ).forEach { (chalk, label, detail) ->
+            Row(
+                Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(6.dp))
+                    .selectable(selected = Appearance.chalk == chalk, role = Role.RadioButton) { Appearance.setChalk(context, chalk) }
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                RadioButton(selected = Appearance.chalk == chalk, onClick = null, modifier = Modifier.padding(top = 2.dp, end = 12.dp))
+                Column {
+                    Text(label, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
+                    Text(detail, fontFamily = Garamond, fontSize = 16.sp, lineHeight = 21.sp, color = colors.onSurfaceVariant)
                 }
             }
         }

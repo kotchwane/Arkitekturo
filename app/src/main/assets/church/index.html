@@ -8,7 +8,8 @@
 <title>Église générique, version 2</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* One phone column, like the app. The drawing and the 3D view are a sheet of paper: light in both themes. */
+/* One phone column, like the app. The drawing and the 3D view are a sheet of paper: light in both themes,
+   dimmed in the dark one so that it does not glare at night (as the app's drawings). */
 :root {
   --bg: #F6F0E3; --surface: #EDE5D4; --fg: #34281E; --muted: #6E5F52; --rule: #DDD3C1;
   --accent: #1F4E8C; --on-accent: #FFF8EE; --accent-soft: #DCE4EE;
@@ -17,11 +18,13 @@
   --ui: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #1B1613; --surface: #28201B; --fg: #EEE4D6; --muted: #B3A594; --rule: #3B312A;
-  --accent: #8DB3E6; --on-accent: #17181B; --accent-soft: #263448; color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --bg: #1B1613; --surface: #28201B; --fg: #EEE4D6; --muted: #B3A594; --rule: #3B312A;
+  --bg: #1A1613; --surface: #26201B; --fg: #EEE4D6; --muted: #B3A594; --rule: #3B312A;
   --accent: #8DB3E6; --on-accent: #17181B; --accent-soft: #263448; color-scheme: dark; }
+  :root:not([data-theme="light"]) .paper { filter: brightness(.9) sepia(.06); } }
+:root[data-theme="dark"] {
+  --bg: #1A1613; --surface: #26201B; --fg: #EEE4D6; --muted: #B3A594; --rule: #3B312A;
+  --accent: #8DB3E6; --on-accent: #17181B; --accent-soft: #263448; color-scheme: dark; }
+:root[data-theme="dark"] .paper { filter: brightness(.9) sepia(.06); }
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--serif); font-size: 18px; line-height: 1.45;
