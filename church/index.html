@@ -1018,9 +1018,14 @@ function init() {
   // spacing chosen in powers of two so that it stays near 4.5 screen pixels; between two spacings the
   // in-between strokes fade, so zooming never makes the strokes jump.
   // the walls' shading: 0 strokes along the courses, 1 a wash of tone, 2 bare walls (the user's choice; ?wall= to compare)
-  const WALL_STYLE = { lines: 0, wash: 1, bare: 2 }[new URLSearchParams(location.search).get("wall")] ?? 2;   // bare: chosen 2026-12-07
+  // The look (chosen 2026-12-10: 3): finer, lighter lines; a wash of grey on the walls and in the shadows, the strokes
+  // lighter over it; the stones seen from afar, their beds and joints coming in together. ?look= to compare: 0 the
+  // heavy lines and bare walls before, 1 only the finer lines, 2 and the wash.
+  const LOOK = +(new URLSearchParams(location.search).get("look") ?? 3);
+  const WALL_STYLE = LOOK >= 2 ? 1 : { lines: 0, wash: 1, bare: 2 }[new URLSearchParams(location.search).get("wall")] ?? 2;   // bare: chosen 2026-12-07
   const frag = `
     #define WALL_STYLE ${WALL_STYLE}
+    #define LOOK ${LOOK}
     #include <clipping_planes_pars_fragment>
     uniform vec3 uPaper, uInk, uAcc, uHiPaper, uLight;
     uniform float uSel, uTone, uPoche, uCourse, uSlate, uGlass, uScale, uPave, uGlow, uColumn;
@@ -1077,7 +1082,7 @@ function init() {
       else if (uScale > 0.5) wash = smoothstep(0.75, 0.3, lum) * 0.3;
       // glass: a dark wash of colour seen from outside, the lead lattice drawn below
       else if (uGlass > 0.5) wash = 0.46;
-      else if (wall && WALL_STYLE == 1) wash = smoothstep(0.95, 0.3, lum) * 0.5;          // a wash of tone, no strokes
+      else if (wall && WALL_STYLE == 1) wash = LOOK >= 2 ? 0.07 + smoothstep(0.98, 0.35, lum) * 0.3 : smoothstep(0.95, 0.3, lum) * 0.5;   // a wash of tone, no strokes
       else if (wall && WALL_STYLE == 2) wash = smoothstep(0.45, 0.15, lum) * 0.35;    // bare walls, only the darkest toned
       // piers, shafts and capitals: no strokes; a light tone on the side away from the light, so they read round;
       // their stones are drawn below
@@ -1086,6 +1091,8 @@ function init() {
         h = max(h, hatch(p, wall ? 1.5708 : 0.95, 4.5, 0.08 + 0.4 * k1) * k1);
         h = max(h, hatch(p, wall ? 0.0 : -0.7, 4.5, 0.08 + 0.38 * k2) * k2);
         h = max(h, hatch(p, 0.0, 3.4, 0.1 + 0.4 * k3) * k3);
+        // looks 2 and 3: the shadow carried by a grey tone, the strokes lighter over it
+        if (LOOK >= 2) { wash = max(wash, smoothstep(0.92, 0.25, lum) * 0.3); h *= 0.55; }
       }
       // slates: courses 0.3 m apart up the slope, slates 0.32 m wide, joints staggered; the bottom edges stay longest
       if (uSlate > 0.5) {
@@ -1155,6 +1162,8 @@ function init() {
         float u = (a.x > a.z) ? vW.z : vW.x;
         float cy = vW.y / 0.55, fy = max(fwidth(cy), 1e-4);
         float row = floor(cy), fade = smoothstep(0.2, 0.06, fy), fadeBed = smoothstep(0.42, 0.12, fy);
+        // look 3: beds and joints together, lighter as they close up, until they melt into a tone
+        if (LOOK >= 3) { float far = smoothstep(0.08, 0.7, fy); fade = fadeBed = (1.0 - smoothstep(0.9, 1.8, fy)) * (1.0 - 0.62 * far); }
         if (fadeBed > 0.0) {
           float len = 0.85 + 0.7 * rnd(vec2(row, 3.1)), cu = u / len + rnd(vec2(row, 7.7)), fu = max(fwidth(cu), 1e-4);
           float bed = 1.0 - smoothstep(0.55, 1.3, abs(fract(cy + 0.5) - 0.5) / fy);
@@ -1188,9 +1197,11 @@ function init() {
   function P(key) {
     if (!partMats[key]) {
       // the lines' colour is per segment (ink, or red when its zone is chosen): one mesh per part, few draw calls
-      const mk = w => { const m = new LineMaterial({ color: 0xffffff, linewidth: w, vertexColors: true }); m.resolution.copy(sizeV); return m; };
+      const mk = (w, op = 1) => { const m = new LineMaterial({ color: 0xffffff, linewidth: w, vertexColors: true, transparent: op < 1, opacity: op }); m.resolution.copy(sizeV); return m; };
       // fast: plain 1-pixel lines, shown instead of the thick ones while the model moves (see setMoving)
-      partMats[key] = { surf: {}, line: mk(1.1), thin: mk(.7), fast: new THREE.LineBasicMaterial({ vertexColors: true }), groups: [] };
+      partMats[key] = LOOK >= 1
+        ? { surf: {}, line: mk(.8, .62), thin: mk(.55, .5), fast: new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .6 }), groups: [] }
+        : { surf: {}, line: mk(1.1), thin: mk(.7), fast: new THREE.LineBasicMaterial({ vertexColors: true }), groups: [] };
     }
     return partMats[key];
   }
