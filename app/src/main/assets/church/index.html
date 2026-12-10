@@ -1083,15 +1083,9 @@ function init() {
       else if (uGlass > 0.5) wash = 0.46;
       else if (wall && WALL_STYLE == 1) wash = smoothstep(0.95, 0.3, lum) * 0.5;          // a wash of tone, no strokes
       else if (wall && WALL_STYLE == 2) wash = smoothstep(0.45, 0.15, lum) * 0.35;    // bare walls, only the darkest toned
-      // piers, shafts and capitals: upright strokes, as an engraver shades a column, closer and darker toward
-      // the side away from the light (the horizontal coordinate along the face; where it switches from x to z the
-      // break falls along a stroke and does not show)
-      else if (uColumn > 0.5 && a.y < 0.5) {
-        vec2 q = vec2(a.x > a.z ? vW.z : vW.x, vW.y);
-        h = max(h, hatch(q, 0.0, 5.0, 0.06 + 0.36 * k1) * k1);
-        h = max(h, hatch(q * 2.0, 0.0, 5.0, 0.08 + 0.4 * k2) * k2 * 0.9);
-        h = max(h, hatch(q, 1.5708, 3.4, 0.1 + 0.4 * k3) * k3);
-      }
+      // piers, shafts and capitals: no strokes; a light tone on the side away from the light, so they read round;
+      // their stones are drawn below
+      else if (uColumn > 0.5 && a.y < 0.5) wash = smoothstep(0.95, 0.35, lum) * 0.24;
       else {
         h = max(h, hatch(p, wall ? 1.5708 : 0.95, 4.5, 0.08 + 0.4 * k1) * k1);
         h = max(h, hatch(p, wall ? 0.0 : -0.7, 4.5, 0.08 + 0.38 * k2) * k2);
@@ -1176,6 +1170,21 @@ function init() {
           h = max(h, max(bed * 0.45 * fadeBed, max(head * 0.45, max(tool, chip)) * fade));
         }
       }
+      // the stones of the piers: drums 0.58 m high, two or three stones to a course, the joints staggered; the
+      // shafts set on end (lighter tone) are monoliths, a bed joint every 2.4 m; the capitals (uColumn 2) uncut
+      if (uColumn > 0.5 && uColumn < 1.5 && a.y < 0.5 && uTone < 1.25) {
+        bool mono = uTone > 1.05;
+        float u = (a.x > a.z) ? vW.z : vW.x;
+        float cy = (vW.y - 0.95) / (mono ? 2.4 : 0.58), fy = max(fwidth(cy), 1e-4);
+        float row = floor(cy), fade = smoothstep(0.2, 0.06, fy), fadeBed = smoothstep(0.42, 0.12, fy);
+        float bed = (1.0 - smoothstep(0.55, 1.3, abs(fract(cy + 0.5) - 0.5) / fy)) * step(0.5, vW.y - 0.95);
+        float head = 0.0;
+        if (!mono) {
+          float len = 1.0 + 0.6 * rnd(vec2(row, 3.1)), cu = u / len + rnd(vec2(row, 7.7)), fu = max(fwidth(cu), 1e-4);
+          head = (1.0 - smoothstep(0.55, 1.3, abs(fract(cu + 0.5) - 0.5) / fu)) * step(0.08, fract(cy)) * step(fract(cy), 0.92);
+        }
+        h = max(h, max(bed * 0.5 * fadeBed, head * 0.45 * fade));
+      }
       gl_FragColor = vec4(mix(mix(paper, ink, max(h * 0.88, wash)), paper, lead * 0.55), 1.0);
     }`;
   const C = h => new THREE.Color(h);
@@ -1192,7 +1201,7 @@ function init() {
   const GLOW = { value: 0 };   // 1 inside the church: the glass seen against the light
   // the selected zone's boxes, shared by every surface material
   const SELU = { uBmin: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uBmax: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uBn: { value: 0 } };
-  const NO_COURSES = ["toit", "charpente", "fenetres", "roses", "sculpture", "voutes", "sol", "fleches", "statues"];
+  const NO_COURSES = ["toit", "charpente", "fenetres", "roses", "sculpture", "voutes", "sol", "fleches", "statues", "piliers"];   // (the piers have their own)
   function mat(key, tone = 1, poche = 1) {
     const pm = P(key), id = tone + ":" + poche;
     if (!pm.surf[id]) pm.surf[id] = new THREE.ShaderMaterial({
@@ -1204,7 +1213,7 @@ function init() {
         uSlate: { value: key === "toit" && tone >= .9 ? 1 : 0 },
         uGlass: { value: (key === "fenetres" || key === "roses") && tone < .5 ? 1 : 0 },
         uScale: { value: key === "fleches" && tone >= .9 ? 1 : 0 },
-        uPave: { value: key === "sol" ? 1 : 0 }, uColumn: { value: key === "piliers" || key === "chapiteaux" ? 1 : 0 }, uGlow: GLOW, uFoot: { value: new THREE.Vector3(XA, XC, XQ) } } });
+        uPave: { value: key === "sol" ? 1 : 0 }, uColumn: { value: key === "piliers" ? 1 : key === "chapiteaux" ? 2 : 0 }, uGlow: GLOW, uFoot: { value: new THREE.Vector3(XA, XC, XQ) } } });
     return pm.surf[id];
   }
   const allSurf = () => Object.values(partMats).flatMap(pm => Object.values(pm.surf));
@@ -1981,7 +1990,7 @@ function init() {
     const col = (a, rc, rad, ringed) => {
       const sx = x + Math.cos(a) * rc, sz = z + Math.sin(a) * rc;
       // a monolith, set on end (en délit): no courses on it, an outline where it leaves the core
-      add(new THREE.CylinderGeometry(rad, rad, H, 8, 1, true).translate(sx, .95 + H / 2, sz), key, { angle: 50, tone: 1.12 });
+      add(new THREE.CylinderGeometry(rad, rad, H, 12, 1, true).translate(sx, .95 + H / 2, sz), key, { angle: 50, tone: 1.12 });
       const da = Math.asin(Math.min(.95, rad * .92 / rc)) * 1.05;
       [-da, da].forEach(e => cr.push(x + Math.cos(a + e) * (r + .005), .95, z + Math.sin(a + e) * (r + .005), x + Math.cos(a + e) * (r + .005), cap, z + Math.sin(a + e) * (r + .005)));
       add(new THREE.CylinderGeometry(rad + .06, rad + .13, .28, 8).translate(sx, .8, sz), key, { tone: 1.3, angle: 50 });
