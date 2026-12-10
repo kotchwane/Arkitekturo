@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -68,6 +69,7 @@ fun IndexScreen(
     onPartsMap: () -> Unit,
     onPart: (PartEntry) -> Unit,
     churchView: () -> android.webkit.WebView,
+    churchReady: Boolean,
     onLabelled: (LabelledFigure) -> Unit,
     onPlace: (place: Int, building: Int?) -> Unit,
     onAbout: () -> Unit,
@@ -128,15 +130,16 @@ fun IndexScreen(
     }
     // The generic church takes the whole screen under the bar; typing a search goes to the articles.
     LaunchedEffect(searching) { if (searching && tab == 3) tab = 0 }
-    if (tab == 3 && !searching) {
-        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
-            bar()
-            ChurchView(churchView(), Modifier.fillMaxWidth().weight(1f))
-        }
-        return
+    val showChurch = tab == 3 && !searching
+    Box(Modifier.fillMaxSize()) {
+    // Once made, the 3D view stays attached even behind the other tabs (covered by the list), so that the WebView's
+    // first drawing and the upload of the model to the graphics chip are done before its tab is opened: they were
+    // what made it slow to open. Same place in the tree in both cases, so it is never detached in between.
+    if (showChurch || churchReady) Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
+        if (showChurch) bar()
+        ChurchView(churchView(), Modifier.fillMaxWidth().weight(1f), hidden = !showChurch)
     }
-
-    LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), state = listState, contentPadding = endPadding()) {
+    if (!showChurch) LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), state = listState, contentPadding = endPadding()) {
         // While searching, the results come right under the search field.
         if (!searching) item(key = "hero") {
             // Only the title: "Où regarder" opens on the drawing of his cathedral, and a band of it above the other
@@ -180,6 +183,7 @@ fun IndexScreen(
                 }
             }
         }
+    }
     }
 }
 

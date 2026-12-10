@@ -67,9 +67,9 @@ fun churchWebView(context: Context, onArticle: (String) -> Unit, onGone: () -> U
 }
 
 /** The page under the home screen's bar ("En 3D"). The same WebView each time (kept by the caller), so the
- *  model is not rebuilt on coming back. */
+ *  model is not rebuilt on coming back; [hidden] while another tab is shown, still attached (see IndexScreen). */
 @Composable
-fun ChurchView(webView: WebView, modifier: Modifier) {
+fun ChurchView(webView: WebView, modifier: Modifier, hidden: Boolean = false) {
     // Its drawing and timers stop while another tab is shown.
     androidx.compose.runtime.DisposableEffect(webView) {
         webView.onResume()
@@ -84,7 +84,10 @@ fun ChurchView(webView: WebView, modifier: Modifier) {
                 webView.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 webView
             },
+            // hidden: at its full size under the home screen's list (shrunk, the WebView would lay its page out for
+            // that size and stay zoomed in), attached and drawn but out of sight and of TalkBack's way
             modifier = modifier.navigationBarsPadding(),
+            update = { it.importantForAccessibility = if (hidden) android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO },
         )
     }
 }

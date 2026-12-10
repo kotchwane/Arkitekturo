@@ -113,7 +113,7 @@ private fun App() {
     saved.SaveableStateProvider(keyOf(stack.lastIndex)) {
     when (top) {
         Screen.Index -> IndexScreen(d, entries, places, partsMap, parts, labelled, open, onPartsMap = { stack.add(Screen.PartsMap) },
-            onPart = { p -> stack.add(Screen.Part(p.id)) }, churchView = churchView,
+            onPart = { p -> stack.add(Screen.Part(p.id)) }, churchView = churchView, churchReady = church != null,
             onLabelled = { stack.add(Screen.Labels(it.figure.id)) }, onPlace = { p, b -> stack.add(Screen.Place(p, b)) },
             onAbout = { stack.add(Screen.About) })
         Screen.About -> AboutScreen(onBack = back)
