@@ -241,29 +241,20 @@ private fun HomeTab(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
+/** The name, and whose work it is, on one line with À propos: the height of a top bar. (The dictionary's full
+ *  title, over two lines here, took twice that on every tab; it is at the top of À propos.) */
 @Composable
 private fun Hero(onAbout: () -> Unit) {
-    Column(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 12.dp)) {
-            // À propos at the right of the title
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Arkitekturo", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 34.sp, modifier = Modifier.weight(1f))
-                IconButton(onClick = onAbout) {
-                    Icon(Icons.Outlined.Info, contentDescription = "À propos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            Text(
-                buildAnnotatedString {
-                    val sup = SpanStyle(baselineShift = androidx.compose.ui.text.style.BaselineShift.Superscript, fontSize = 0.7.em)
-                    append("Viollet-le-Duc · Dictionnaire raisonné de l’architecture française du XI")
-                    withStyle(sup) { append("e") }
-                    append(" au XVI")
-                    withStyle(sup) { append("e") }
-                    append(" siècle")
-                },
-                fontFamily = Garamond, fontSize = 17.sp, lineHeight = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(end = 12.dp),
-            )
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f)) {
+            Text("Arkitekturo", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, maxLines = 1,
+                modifier = Modifier.alignByBaseline())
+            Text("d’après Viollet-le-Duc", fontFamily = Garamond, fontStyle = FontStyle.Italic, fontSize = 17.sp, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.alignByBaseline().padding(start = 10.dp))
+        }
+        IconButton(onClick = onAbout) {
+            Icon(Icons.Outlined.Info, contentDescription = "À propos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
