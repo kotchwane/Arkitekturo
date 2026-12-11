@@ -138,6 +138,11 @@ fun AboutScreen(onBack: () -> Unit) {
             item(key = "head") {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                     Text("Arkitekturo" + if (version.isNotEmpty()) " $version" else "", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 26.sp)
+                    // the work it is made from, in full (the home screen says only « d’après Viollet-le-Duc »)
+                    Text(
+                        withSuperscripts("D’après le Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle d’Eugène Viollet-le-Duc (1854–1868)."),
+                        fontFamily = Garamond, fontSize = 17.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
+                    )
                     Text(
                         "Découvrir et comprendre l’architecture médiévale à travers le chef-d’œuvre de Viollet-le-Duc.",
                         fontFamily = Garamond, fontStyle = FontStyle.Italic, fontSize = 17.sp, lineHeight = 23.sp, color = colors.onSurfaceVariant,
