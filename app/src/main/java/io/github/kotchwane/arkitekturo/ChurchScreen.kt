@@ -59,17 +59,28 @@ fun churchWebView(context: Context, onArticle: (String) -> Unit, onGone: () -> U
     settings.allowFileAccess = false
     setBackgroundColor(android.graphics.Color.parseColor("#F6F0E3"))
     val main = Handler(Looper.getMainLooper())
+    // whether a part is chosen (its panel open): then the back button closes the panel (see ChurchView)
+    val chosen = androidx.compose.runtime.mutableStateOf(false)
+    tag = chosen
     addJavascriptInterface(object {
         @JavascriptInterface fun article(title: String) { main.post { onArticle(title) } }
+        @JavascriptInterface fun selected(on: Boolean) { main.post { chosen.value = on } }
     }, "Arkitekturo")
     // diag: frame rate, quality level and graphics chip under the model, while we tune it for phones
     loadUrl("file:///android_asset/church/index.html?app")
 }
 
 /** The page under the home screen's bar ("En 3D"). The same WebView each time (kept by the caller), so the
- *  model is not rebuilt on coming back. */
+ *  model is not rebuilt on coming back; [hidden] while another tab is shown, still attached (see IndexScreen). */
 @Composable
-fun ChurchView(webView: WebView, modifier: Modifier) {
+fun ChurchView(webView: WebView, modifier: Modifier, hidden: Boolean = false) {
+    // A part chosen: back closes its panel, the whole church on screen again, instead of leaving the app.
+    @Suppress("UNCHECKED_CAST")
+    val chosen = webView.tag as? androidx.compose.runtime.MutableState<Boolean>
+    androidx.activity.compose.BackHandler(enabled = !hidden && chosen?.value == true) {
+        chosen?.value = false
+        webView.evaluateJavascript("select(null)", null)
+    }
     // Its drawing and timers stop while another tab is shown.
     androidx.compose.runtime.DisposableEffect(webView) {
         webView.onResume()
@@ -84,7 +95,10 @@ fun ChurchView(webView: WebView, modifier: Modifier) {
                 webView.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 webView
             },
+            // hidden: at its full size under the home screen's list (shrunk, the WebView would lay its page out for
+            // that size and stay zoomed in), attached and drawn but out of sight and of TalkBack's way
             modifier = modifier.navigationBarsPadding(),
+            update = { it.importantForAccessibility = if (hidden) android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO },
         )
     }
 }

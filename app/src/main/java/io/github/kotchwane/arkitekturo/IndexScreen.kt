@@ -4,6 +4,9 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -68,6 +71,7 @@ fun IndexScreen(
     onPartsMap: () -> Unit,
     onPart: (PartEntry) -> Unit,
     churchView: () -> android.webkit.WebView,
+    churchReady: Boolean,
     onLabelled: (LabelledFigure) -> Unit,
     onPlace: (place: Int, building: Int?) -> Unit,
     onAbout: () -> Unit,
@@ -98,9 +102,11 @@ fun IndexScreen(
     // The search field and the tabs: on top of the list, or of the generic church.
     val bar: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+            // the search field, and À propos at its right: on every tab, even once the title has scrolled away
+            Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = query, onValueChange = { query = it }, singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp),
+                modifier = Modifier.weight(1f),
                 placeholder = { Text(if (tab == 1) "Chercher une ville, une église…" else "Chercher un mot…", maxLines = 1) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
@@ -112,6 +118,10 @@ fun IndexScreen(
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 ),
             )
+                IconButton(onClick = onAbout) {
+                    Icon(Icons.Outlined.Info, contentDescription = "À propos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             PrimaryTabRow(selectedTabIndex = listOf(2, 0, 1, 3).indexOf(tab), containerColor = MaterialTheme.colorScheme.background) {
                 HomeTab("Où regarder", tab == 2) { tab = 2 }
                 HomeTab("Articles", tab == 0) { tab = 0 }
@@ -122,20 +132,23 @@ fun IndexScreen(
     }
     // The generic church takes the whole screen under the bar; typing a search goes to the articles.
     LaunchedEffect(searching) { if (searching && tab == 3) tab = 0 }
-    if (tab == 3 && !searching) {
-        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
-            bar()
-            ChurchView(churchView(), Modifier.fillMaxWidth().weight(1f))
-        }
-        return
+    val showChurch = tab == 3 && !searching
+    Box(Modifier.fillMaxSize()) {
+    // Once made, the 3D view stays attached even behind the other tabs (covered by the list), so that the WebView's
+    // first drawing and the upload of the model to the graphics chip are done before its tab is opened: they were
+    // what made it slow to open. Same place in the tree in both cases, so it is never detached in between.
+    if (showChurch || churchReady) Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
+        // the bar there too while hidden (invisible, out of TalkBack's way), so that the 3D view keeps its size when
+        // its tab is opened: resized, the page had to draw the whole model again at that moment
+        Box(if (showChurch) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) { bar() }
+        ChurchView(churchView(), Modifier.fillMaxWidth().weight(1f), hidden = !showChurch)
     }
-
-    LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), state = listState, contentPadding = endPadding()) {
+    if (!showChurch) LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), state = listState, contentPadding = endPadding()) {
         // While searching, the results come right under the search field.
         if (!searching) item(key = "hero") {
             // Only the title: "Où regarder" opens on the drawing of his cathedral, and a band of it above the other
             // tabs made them jump when chosen.
-            Hero(onAbout = onAbout)
+            Hero()
         }
         stickyHeader(key = "bar") { bar() }
         when {
@@ -175,6 +188,7 @@ fun IndexScreen(
             }
         }
     }
+    }
 }
 
 /** A tab of the home screen; four fit across a phone, so without the usual padding on the sides. */
@@ -186,16 +200,10 @@ private fun HomeTab(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Hero(onAbout: () -> Unit) {
+private fun Hero() {
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp)) {
-            // the title, and the credits (À propos) at its right
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Arkitekturo", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 34.sp, modifier = Modifier.weight(1f))
-                IconButton(onClick = onAbout) {
-                    Icon(Icons.Outlined.Info, contentDescription = "À propos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            Text("Arkitekturo", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 34.sp)
             Text(
                 buildAnnotatedString {
                     val sup = SpanStyle(baselineShift = androidx.compose.ui.text.style.BaselineShift.Superscript, fontSize = 0.7.em)
