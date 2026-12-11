@@ -3,7 +3,8 @@ galerie », « les fenêtres B du double bas-côté », « de T en V », « en Q
 
 refs(blocks) → [(block index, start, end, letter, figure number, whether the sentence names it)] for one article (blocks as in dictionnaire.json):
 each capital letter standing alone in a paragraph, with the drawing it belongs to: the figure named in the same
-sentence ("en Q, fig. 3"), else the last drawing shown above the paragraph. Whether the letter is really on that
+sentence ("en Q, fig. 3"), else the last drawing shown above the paragraph
+(the first drawing, for the text before it). Whether the letter is really on that
 drawing is checked against pipeline/letters.tsv (build_db.py); the others are left as plain text.
 """
 import re
@@ -30,7 +31,8 @@ def _sentence_bounds(text):
 
 def refs(blocks):
     out = []
-    current = None
+    # before the first drawing, the text speaks of the one that follows it (« La figure 1 donne en A… »)
+    current = next((re.sub(r"\s+", " ", b["n"]) for b in blocks if b.get("t") == "fig" and b.get("n")), None)
     for i, b in enumerate(blocks):
         if b.get("t") == "fig":
             if b.get("n"): current = re.sub(r"\s+", " ", b["n"])

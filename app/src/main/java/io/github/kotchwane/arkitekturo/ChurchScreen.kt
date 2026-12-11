@@ -57,7 +57,9 @@ fun churchWebView(context: Context, onArticle: (String) -> Unit, onGone: () -> U
         }
     }
     settings.allowFileAccess = false
-    setBackgroundColor(android.graphics.Color.parseColor("#F6F0E3"))
+    // the page's own background, until it is drawn: dark at night, so that it does not flash white
+    val night = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+    setBackgroundColor(android.graphics.Color.parseColor(if (night) "#1A1613" else "#F6F0E3"))
     val main = Handler(Looper.getMainLooper())
     // whether a part is chosen (its panel open): then the back button closes the panel (see ChurchView)
     val chosen = androidx.compose.runtime.mutableStateOf(false)

@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -83,7 +84,8 @@ private val Reading = TextStyle(
 
 /** A passage to show when the article opens: a place named in block [index] (part 0) or note [index] (part 1);
  *  or the drawing whose id is [index] (part 2). */
-data class Focus(val part: Int, val index: Int, val start: Int, val end: Int)
+/** [letter]: reached from a letter on a drawing, marked like one (see goTo), not highlighted for good. */
+data class Focus(val part: Int, val index: Int, val start: Int, val end: Int, val letter: Boolean = false)
 
 /** One article: the text with its drawings, the notes, the cited articles, and the neighbours in the alphabet.
  *  Place names are tappable; [focus], if any, is scrolled to and highlighted. */
@@ -109,6 +111,10 @@ fun ArticleScreen(
     val mentions = remember(article) { letterMentions(article.blocks) }
     val layouts = remember(article.id) { HashMap<Int, TextLayoutResult>() }
     var flash by remember(article.id) { mutableStateOf<LetterAt?>(null) }
+    // how strongly it is marked: full, then fading out (the letter filled with the accent, its line tinted);
+    // and a ring closing in on it twice, as the rings on the drawings, so that the eye finds it
+    val flashA = remember(article.id) { androidx.compose.animation.core.Animatable(0f) }
+    val ringA = remember(article.id) { androidx.compose.animation.core.Animatable(1f) }
     val figBlock = remember(article, focus) { if (focus?.part == 2) article.blocks.indexOfFirst { it is Block.Figure && it.id == focus.index } else -1 }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = when {
         focus?.part == 0 -> focus.index + 1
@@ -117,7 +123,7 @@ fun ArticleScreen(
     })
     val placesByBlock = remember(places) { places.filter { it.part == 0 }.groupBy { it.index } }
     val placesByNote = remember(places) { places.filter { it.part == 1 }.groupBy { it.index } }
-    fun hl(part: Int, i: Int) = focus?.takeIf { it.part == part && it.index == i }?.let { it.start until it.end }
+    fun hl(part: Int, i: Int) = focus?.takeIf { !it.letter && it.part == part && it.index == i }?.let { it.start until it.end }
     val colors = MaterialTheme.colorScheme
     val paper = LocalPaper.current
     val figures = article.figures
@@ -133,7 +139,12 @@ fun ArticleScreen(
             val line = lay.getLineTop(lay.getLineForOffset(m.start.coerceIn(0, lay.layoutInput.text.length)))
             listState.animateScrollBy(item.offset + line + with(density) { 7.dp.toPx() } - listState.layoutInfo.viewportSize.height / 3f)
         }
-        if (mark) { flash = m; delay(2500); if (flash == m) flash = null }
+        if (mark) {
+            flash = m; flashA.snapTo(1f)
+            repeat(2) { ringA.snapTo(0f); ringA.animateTo(1f, androidx.compose.animation.core.tween(650, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+            delay(1800)
+            if (flash == m) { flashA.animateTo(0f, androidx.compose.animation.core.tween(800)); if (flash == m) flash = null }
+        }
     }
     val toText: (Int, String) -> Unit = { f, l -> mentions[f to l]?.let { goTo(it) } }
     // From a letter on a drawing to the text, back returns to the drawing: where the list was, and the sheet if the
@@ -177,7 +188,7 @@ fun ArticleScreen(
     // A passage to show when the article opens: down to its line, once.
     var focused by rememberSaveable(article.id) { mutableStateOf(false) }
     LaunchedEffect(article.id) {
-        if (!focused && focus?.part == 0 && focus.start > 0) goTo(LetterAt(focus.index, focus.start, focus.end), mark = false)
+        if (!focused && focus?.part == 0 && (focus.start > 0 || focus.letter)) goTo(LetterAt(focus.index, focus.start, focus.end), mark = focus.letter)
         focused = true
     }
     Column(Modifier.fillMaxSize().background(colors.background)) {
@@ -224,14 +235,16 @@ fun ArticleScreen(
             itemsIndexed(article.blocks, key = { i, _ -> i }) { i, block ->
                 when (block) {
                     is Block.Paragraph -> Text(
-                        withFound(spansToText(block.spans, colors.primary, onOpen, placesByBlock[i].orEmpty(), onPlace, hl(0, i) ?: flash?.takeIf { it.block == i }?.let { it.start until it.end }, onLetter, paper.letterText) { note = it },
+                        withFound(spansToText(block.spans, colors.primary, onOpen, placesByBlock[i].orEmpty(), onPlace, hl(0, i), onLetter, paper.letterText,
+                            flash = flash?.takeIf { it.block == i }?.let { it.start until it.end }, flashAlpha = flashA.value, onFlash = colors.onPrimary) { note = it },
                             foundIn[0 to i].orEmpty(), current, colors.primary, colors.onPrimary),
                         onTextLayout = { layouts[i] = it },
                         style = Reading.copy(
                             textAlign = when (block.align) { 'c' -> TextAlign.Center; 'r' -> TextAlign.End; else -> TextAlign.Start },
                             fontStyle = if (block.verse) FontStyle.Italic else FontStyle.Normal,
                         ),
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 7.dp),
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 7.dp).then(
+                            flash?.takeIf { it.block == i }?.let { m -> Modifier.drawWithContent { letterMark(layouts[i], m, flashA.value, ringA.value, colors.primary); drawContent() } } ?: Modifier),
                     )
                     is Block.Heading -> Text(
                         withFound(spansToText(block.spans, colors.primary, onOpen, placesByBlock[i].orEmpty(), onPlace, hl(0, i), onLetter, paper.letterText) { note = it },
@@ -331,6 +344,24 @@ private fun FigureCard(
     }
 }
 
+/** Where a letter on a drawing led: its line tinted the width of the column, and a ring around the letter that
+ *  closes in from far ([ring] 0 → 1), drawn behind the text. [alpha] fades the whole out. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.letterMark(lay: TextLayoutResult?, m: LetterAt, alpha: Float, ring: Float, accent: Color) {
+    if (lay == null || alpha <= 0f) return
+    val n = lay.layoutInput.text.length
+    if (n == 0) return
+    val a = m.start.coerceIn(0, n - 1); val b = (m.end - 1).coerceIn(a, n - 1)
+    val line = lay.getLineForOffset(a)
+    val top = lay.getLineTop(line); val bottom = lay.getLineBottom(line)
+    val pad = 8.dp.toPx()
+    drawRoundRect(accent.copy(alpha = 0.22f * alpha), androidx.compose.ui.geometry.Offset(-pad, top), androidx.compose.ui.geometry.Size(size.width + 2 * pad, bottom - top),
+        androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()))
+    val box = lay.getBoundingBox(a).let { r -> if (b > a) r.copy(right = lay.getBoundingBox(b).right) else r }
+    val r0 = maxOf(box.width, box.height) / 2 + 7.dp.toPx()
+    val r = r0 + (1f - ring) * 90.dp.toPx()
+    drawCircle(accent.copy(alpha = alpha * (0.35f + 0.65f * ring)), r, box.center, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+}
+
 /** The spans of a paragraph as styled text: links to articles, footnote calls and place names are clickable;
  *  [highlight] (offsets in the paragraph's text) is marked. */
 fun spansToText(
@@ -338,6 +369,7 @@ fun spansToText(
     places: List<TextMention> = emptyList(), onPlace: (Int) -> Unit = {}, highlight: IntRange? = null,
     onLetter: (figure: Int, letter: String) -> Unit = { _, _ -> },
     letterInk: Color = accent,
+    flash: IntRange? = null, flashAlpha: Float = 0f, onFlash: Color = Color.White,
     onNote: (Int) -> Unit,
 ): AnnotatedString = buildAnnotatedString {
     val linked = mutableListOf<IntRange>()
@@ -370,6 +402,16 @@ fun spansToText(
     }
     highlight?.let { r ->
         if (r.first >= 0 && r.last < length) addStyle(SpanStyle(background = accent.copy(alpha = 0.16f)), r.first, r.last + 1)
+    }
+    // the letter a tap on a drawing led to: filled with the accent, its text in the colour that reads on it
+    flash?.let { r ->
+        if (r.first >= 0 && r.last < length && flashAlpha > 0f) {
+            // widened over the spaces around it: a single letter alone made too small a mark
+            val t = toAnnotatedString().text
+            val a = if (r.first > 0 && t[r.first - 1] == ' ') r.first - 1 else r.first
+            val b = if (r.last + 1 < t.length && t[r.last + 1] == ' ') r.last + 2 else r.last + 1
+            addStyle(SpanStyle(background = accent.copy(alpha = flashAlpha), color = if (flashAlpha > .5f) onFlash else Color.Unspecified), a, b)
+        }
     }
     for (p in places) {
         if (p.start < 0 || p.end > length || linked.any { it.first < p.end && p.start <= it.last }) continue

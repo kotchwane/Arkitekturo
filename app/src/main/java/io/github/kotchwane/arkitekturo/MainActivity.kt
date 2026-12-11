@@ -128,7 +128,7 @@ private fun App() {
             val mentions = remember(a) { letterMentions(a.blocks) }
             FigureScreen(a.title, a.figures, top.figure, onBack = back, onText = { inText(a.id, it) }, letters = a.letters,
                 // on top of the drawing, so that back returns to it
-                onLetter = { f, l -> mentions[f to l]?.let { m -> stack.add(Screen.Read(a.id, Focus(0, m.block, m.start, m.end))) } },
+                onLetter = { f, l -> mentions[f to l]?.let { m -> stack.add(Screen.Read(a.id, Focus(0, m.block, m.start, m.end, letter = true))) } },
                 tappable = { f, l -> (f to l) in mentions })
         }
         is Screen.Place -> WithPlace(d, placeCache, top.place) { p ->

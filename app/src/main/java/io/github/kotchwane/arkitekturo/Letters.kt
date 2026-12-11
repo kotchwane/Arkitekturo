@@ -228,11 +228,11 @@ fun LetterSheet(
                     mutableStateOf(
                         if (all.isEmpty()) clamp(fit, 0f, 0f)
                         else {
-                            // Up to twice the panel's width, centred on the letter (on all of them when it is engraved
-                            // several times, as long as they fit).
+                            // Up to 1.6 times the panel’s width (twice was a little too close), centred on the letter (on all of
+                            // them when it is engraved several times, as long as they fit).
                             val spanX = all.maxOf { it.x } - all.minOf { it.x }
                             val spanY = (all.maxOf { it.y } - all.minOf { it.y }) * ratio
-                            val w = bw * minOf(2f, 0.8f / spanX.coerceAtLeast(0.01f), 0.8f * (bh / bw) / spanY.coerceAtLeast(0.01f)).coerceAtLeast(1f)
+                            val w = bw * minOf(1.6f, 0.8f / spanX.coerceAtLeast(0.01f), 0.8f * (bh / bw) / spanY.coerceAtLeast(0.01f)).coerceAtLeast(1f)
                             val fx = all.map { it.x }.average().toFloat(); val fy = all.map { it.y }.average().toFloat()
                             clamp(w, bw / 2 - w * fx, bh / 2 - w * ratio * fy)
                         },

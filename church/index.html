@@ -981,7 +981,12 @@ function init() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.localClippingEnabled = true;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#F6F0E3");
+  // At night the church stands on the dark, not on a white sheet (the user, 2026-12-11: "the darker, the better").
+  const night = matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () => document.documentElement.dataset.theme === "dark" || night.matches && document.documentElement.dataset.theme !== "light";
+  let darkGround = () => {};   // set once the ground is made
+  const sky = () => { scene.background = new THREE.Color(isDark() ? "#0D0B09" : "#F6F0E3"); stage.style.background = isDark() ? "#0D0B09" : ""; darkGround(); };
+  sky(); night.addEventListener?.("change", () => { sky(); render(); });
   const camera = new THREE.PerspectiveCamera(34, 1, 1, 2000);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = !reduce; controls.dampingFactor = .09;
@@ -2121,6 +2126,10 @@ function init() {
   /* ================= build ================= */
   const ground = new THREE.Mesh(new THREE.CircleGeometry(260, 64).rotateX(-Math.PI / 2), mat("sol", 1.6, 0));
   root.add(ground);
+  // at night the ground is dark too, a little lighter than the sky so that the horizon still shows; its paving
+  // drawn in a lighter ink
+  darkGround = () => { const d = isDark(), u = ground.material.uniforms; u.uPaper.value.set(d ? "#1C1814" : "#F6F0E3"); u.uInk.value.set(d ? "#6B5D4E" : "#34281E"); };
+  darkGround();
 
   // Nave, choir and transept walls
   [6.4, -7.6].forEach(z => navelike(V3(0, 0, z), AX, NB));
