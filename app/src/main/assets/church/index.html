@@ -112,21 +112,25 @@ figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 8
 .panel { position: fixed; z-index: 20; left: 50%; bottom: 0; width: 100%; max-width: 440px; transform: translate(-50%, 0);
   background: var(--bg); border: 1px solid var(--rule); border-bottom: 0; border-radius: 16px 16px 0 0;
   box-shadow: 0 -8px 24px rgba(30, 20, 10, .16); padding: 10px max(16px, env(safe-area-inset-right, 0px))
-  calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   max-height: 62vh; overflow-y: auto; transition: transform .22s ease, visibility .22s; }
 .panel[data-open="false"] { transform: translate(-50%, 110%); visibility: hidden; }
-.panel .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--rule); margin: 0 auto 8px; }
+.panel .grab { display: none; }
 .panel .top { display: flex; align-items: flex-start; gap: 8px; }
 .panel .names { flex: 1; min-width: 0; }
-.panel h2::after { content: ""; display: block; width: 38px; height: 2px; margin-top: 6px; background: #C9A24A; }
-.panel h2 { margin: 0; font-size: 27px; font-weight: 500; line-height: 1.15; color: var(--fg); text-wrap: balance; }
+.panel h2::after { content: ""; display: block; width: 32px; height: 2px; margin-top: 4px; background: #C9A24A; }
+.panel h2 { margin: 0; font-size: 23px; font-weight: 500; line-height: 1.15; color: var(--fg); text-wrap: balance; }
 .panel .meta { margin: 3px 0 0; font-family: var(--ui); font-size: 13px; color: var(--muted); }
 .panel .x { flex: none; width: 40px; height: 40px; border-radius: 20px; border: 0; background: var(--surface); cursor: pointer;
   display: grid; place-items: center; }
 .panel .x svg { width: 20px; height: 20px; }
-.chips { list-style: none; margin: 12px 0 2px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+/* one row of chips, scrolled sideways (the last one cut at the edge says there are more) */
+.chips { list-style: none; margin: 10px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 0; padding: 0 16px 2px 0;
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips li { flex: none; }
 .chips button { border: 0; background: var(--surface); border-radius: 16px; padding: 6px 13px; font-family: var(--serif);
-  font-size: 17px; line-height: 1.3; cursor: pointer; text-align: left; min-height: 34px; }
+  font-size: 17px; line-height: 1.3; cursor: pointer; text-align: left; min-height: 34px; white-space: nowrap; }
 .chips button:active { background: var(--accent-soft); }
 .chips .more { font-family: var(--ui); font-size: 14px; font-weight: 500; color: var(--accent); background: none;
   border: 1px solid var(--rule); }
@@ -250,29 +254,26 @@ function articlesOf(r) {
 /* ---------- Selection, shared by both views ---------- */
 const views = [];            // each: { show(key) }
 let current = null;
-const SHOWN = 6;
 function select(key) {
   current = key;
   views.forEach(v => v.show(key));
   document.querySelectorAll(".legend button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.key === key)));
   showParts(partsOpen);
+  // APP BRIDGE: the app's back button closes the panel first (it calls select(null)) instead of leaving the app
+  if (window.Arkitekturo && window.Arkitekturo.selected) window.Arkitekturo.selected(!!key);
   const panel = document.getElementById("panel");
   if (!key) { panel.dataset.open = "false"; return; }
   const r = REG[key] || ZONES[key], { part, list } = articlesOf(r);
   document.getElementById("p-name").textContent = r.label;
-  document.getElementById("p-meta").textContent =
-    (r.ctx ? r.ctx + " · " : "") + list.length + " articles du Dictionnaire";
+  document.getElementById("p-meta").textContent = (r.ctx ? r.ctx + " · " : "") + list.length + " articles";
   const ul = document.getElementById("p-chips");
   ul.replaceChildren();
   const chip = (t, cls) => { const li = document.createElement("li"), b = document.createElement("button");
     b.type = "button"; b.textContent = t; if (cls) b.className = cls; li.append(b); ul.append(li); return b; };
   // APP BRIDGE: in the app, an article chip opens that article (window.Arkitekturo is the app's interface).
   const article = t => chip(t).addEventListener("click", () => { if (window.Arkitekturo) window.Arkitekturo.article(t); });
-  list.slice(0, SHOWN).forEach(article);
-  if (list.length > SHOWN) {
-    const rest = list.length - SHOWN, more = chip(rest === 1 ? "Voir l’autre" : "Voir les " + rest + " autres", "more");
-    more.addEventListener("click", () => { more.parentElement.remove(); list.slice(SHOWN).forEach(article); });
-  }
+  list.forEach(article);   // one row, scrolled sideways: the panel stays low
+  ul.scrollLeft = 0;
   panel.dataset.open = "true";
 }
 document.getElementById("p-close").addEventListener("click", () => select(null));
@@ -2524,28 +2525,31 @@ function init() {
       boxes: [zbox(48.2, 63.8, 37, ZB, 0, 7.8)], kids: [
         { id: "beffroi", label: "Le beffroi", sub: [zbox(-ZB, ZB, -ZB, 56.4)], list: ["Beffroi","Clocher","Abat-sons","Cloche","Tour","Tourelle"] },
         { id: "fleche", label: "La flèche", sub: [zbox(-ZB, ZB, 56.4, ZB)], list: ["Flèche","Clocher","Pinacle","Lucarne","Écailles","Croix","Coq"] }] },
-    { id: "facade", label: "La façade", list: ["Façade","Portail","Rose","Tour","Flèche","Galerie","Pignon","Porche","Parvis"],
+    { id: "facade", label: "La façade", list: ["Façade","Portail","Rose","Tour","Galerie","Porche","Parvis"],
       boxes: [zbox(-ZB, .05, -ZB, ZB), zbox(.05, .95, 45.5, ZB, 6)], kids: [
         { id: "portails", label: "Les portails", sub: [zbox(-ZB, ZB, -ZB, 21)], list: ["Portail","Porte","Voussure","Tympan","Trumeau","Linteau","Ébrasement","Imagerie","Gâble","Porche","Vantail","Penture"] },
-        { id: "rose", label: "L’étage de la rose", sub: [zbox(-ZB, ZB, 21, 38.7)], list: ["Rose","Rosace","Fenêtre","Vitrail","Contre-fort","Façade"] },
+        { id: "rose", label: "L’étage de la rose", sub: [zbox(-ZB, ZB, 21, 38.7)], list: ["Rose","Rosace","Vitrail","Redent"] },
         { id: "galerie", label: "La galerie des rois", sub: [zbox(-ZB, ZB, 38.7, 45.5), zbox(-ZB, ZB, 45.5, ZB, 0, 7.8)], list: ["Galerie","Imagerie","Sculpture","Balustrade","Pignon","Arcature"] },
         { id: "tours", label: "Les tours", sub: [zbox(-ZB, ZB, 45.5, 64.6, 7.8)], list: ["Tour","Clocher","Beffroi","Abat-sons","Cloche","Tourelle","Escalier"] },
         { id: "fleches", label: "Les flèches", sub: [zbox(-ZB, ZB, 64.6, ZB, 7.8)], list: ["Flèche","Clocher","Lucarne","Écailles","Tourelle","Croix","Coq","Girouette"] }] },
     { id: "transept", label: "Le transept", list: ["Transsept","Pignon","Rose","Portail","Tour","Gâble","Balustrade"],
       boxes: [zbox(XC, XQ, -ZB, 37), zbox(XC, XQ, 37, ZB, 7.8), zbox(42, XC, -ZB, ZB, 14.5), zbox(39.6, 42, -ZB, ZB, 20), zbox(XQ, 68.9, -ZB, ZB, 14.5), zbox(68.9, 72, -ZB, ZB, 20)],
       kids: [roofZ, inZ,
-        { id: "sud", label: "Le croisillon sud", sub: [zbox(-ZB, ZB, -ZB, ZB, 0, ZB, 1)], list: ["Transsept","Pignon","Rose","Portail","Tour","Gâble"] },
-        { id: "nord", label: "Le croisillon nord", sub: [zbox(-ZB, ZB, -ZB, ZB, 0, ZB, -1)], list: ["Transsept","Pignon","Rose","Portail","Tour","Gâble"] }] },
-    { id: "nef", label: "La nef", list: ["Nef","Travée","Bas-côté","Arc-boutant","Contre-fort","Fenêtre","Triforium","Voûte","Pilier"],
+        // its rose a zone of its own, so that a tap on it names it at once
+        { id: "rose-sud", label: "La rose du croisillon sud", keys: ["roses"], sub: [zbox(-ZB, ZB, -ZB, ZB, 0, ZB, 1)], list: ["Rose","Rosace","Vitrail","Redent"] },
+        { id: "rose-nord", label: "La rose du croisillon nord", keys: ["roses"], sub: [zbox(-ZB, ZB, -ZB, ZB, 0, ZB, -1)], list: ["Rose","Rosace","Vitrail","Redent"] },
+        { id: "sud", label: "Le croisillon sud", sub: [zbox(-ZB, ZB, -ZB, ZB, 0, ZB, 1)], list: ["Transsept","Pignon","Portail","Gâble","Tour"] },
+        { id: "nord", label: "Le croisillon nord", sub: [zbox(-ZB, ZB, -ZB, ZB, 0, ZB, -1)], list: ["Transsept","Pignon","Portail","Gâble","Tour"] }] },
+    { id: "nef", label: "La nef", list: ["Nef","Travée","Bas-côté","Triforium","Voûte","Arc-boutant"],
       boxes: [zbox(.05, .95, -ZB, 45.5), zbox(.05, .95, 45.5, ZB, 0, 6), zbox(.95, 39.6, -ZB, ZB), zbox(39.6, 42, -ZB, ZB, 0, 20), zbox(42, 48.2, -ZB, ZB, 0, 14.5), zbox(48.2, XC, -ZB, 37, 0, 14.5), zbox(48.2, XC, 37, ZB, 7.8, 14.5)],
       kids: [roofZ, flyZ, inZ,
-        { id: "bascotes", label: "Les bas-côtés", sub: [zbox(-ZB, ZB, -ZB, ZB, 8.8)], list: ["Bas-côté","Collatéral","Fenêtre","Gâble","Pinacle","Balustrade"] },
-        { id: "murs", label: "Les murs de la nef", sub: [zbox(-ZB, ZB, -ZB, ZB, 0, 8.8)], list: ["Nef","Travée","Fenêtre","Meneau","Gâble","Corniche","Balustrade","Vitrail"] }] },
-    { id: "choeur", label: "Le chœur et le chevet", list: ["Chœur","Abside","Chevet","Chapelle","Arc-boutant","Sanctuaire","Fenêtre","Jubé","Clôture"],
+        { id: "bascotes", label: "Les bas-côtés", sub: [zbox(-ZB, ZB, -ZB, ZB, 8.8)], list: ["Bas-côté","Collatéral","Gâble","Pinacle"] },
+        { id: "murs", label: "Les murs de la nef", sub: [zbox(-ZB, ZB, -ZB, ZB, 0, 8.8)], list: ["Nef","Travée","Gâble","Corniche","Balustrade"] }] },
+    { id: "choeur", label: "Le chœur et le chevet", list: ["Chœur","Abside","Chevet","Chapelle","Sanctuaire","Jubé"],
       boxes: [zbox(XQ, 63.8, -ZB, 37, 0, 14.5), zbox(XQ, 63.8, 37, ZB, 7.8, 14.5), zbox(63.8, 68.9, -ZB, ZB, 0, 14.5), zbox(68.9, 72, -ZB, ZB, 0, 20), zbox(72, ZB, -ZB, ZB)],
       kids: [roofZ, flyZ, inZ,
-        { id: "chapelles", label: "Les chapelles", keys: ["chapelles"], list: ["Chapelle","Abside","Chevet","Fenêtre","Pinacle"] },
-        { id: "abside", label: "Le chœur et l’abside", list: ["Chœur","Abside","Chevet","Sanctuaire","Fenêtre","Gâble"] }] }];
+        { id: "chapelles", label: "Les chapelles", keys: ["chapelles"], list: ["Chapelle","Abside","Chevet"] },
+        { id: "abside", label: "Le chœur et l’abside", list: ["Chœur","Abside","Chevet","Sanctuaire"] }] }];
   const Z1 = [];
   Z0.forEach(z => {
     const zid = "@" + z.id;   // "@": not to be taken for a part of the list of parts
@@ -2701,7 +2705,9 @@ function init() {
     if (!key || !REG[key]) { select(null); return; }
     // the farther the camera, the larger the zone: the façade, then its portals, then the portals' statues
     // inside, everything is near: always the piece itself
-    const eff = hit.distance / Math.max(1, .78 / camera.aspect), lvl = inside ? 2 : eff > LEVEL_FAR ? 0 : eff > LEVEL_NEAR ? 1 : 2;
+    // (a rose is one thing seen from any distance: never less than its own zone)
+    const eff = hit.distance / Math.max(1, .78 / camera.aspect), far = inside ? 2 : eff > LEVEL_FAR ? 0 : eff > LEVEL_NEAR ? 1 : 2;
+    const lvl = key === "roses" ? Math.max(1, far) : far;
     const z1 = zone1Of(key, hit.point);
     const id = !z1 ? key : lvl === 0 ? z1.parent : lvl === 1 ? z1.id : leafZone(z1, key).id;
     select(current === id ? null : id);
@@ -2790,7 +2796,7 @@ function init() {
   // one frame with the lines of a gesture too, so their shaders are compiled now (behind the other tabs) and not at
   // the first drag
   setMoving(true); render(); setMoving(false); render();
-  window.__church3d = { setCut, setInside, goStation, setMoving, camera, controls, render, renderer, stats, fit, HOME, CUTV };
+  window.__church3d = { setCut, setInside, goStation, setMoving, camera, controls, render, renderer, stats, fit, HOME, CUTV, pickables };
 }
 })();
 </script>
