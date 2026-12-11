@@ -4,6 +4,11 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -89,6 +94,10 @@ fun IndexScreen(
     }
     val listState = rememberLazyListState()
     val byLetter = remember(entries) { entries.groupBy { Dictionary.fold(it.title).first().uppercaseChar() } }
+    val placesByLetter = remember(places) { places.groupBy { Dictionary.fold(it.name).first().uppercaseChar() } }
+    val scope = rememberCoroutineScope()
+    // the bar's height: a jump to a letter puts its first line just under it, not behind it
+    var barHeight by remember { mutableIntStateOf(0) }
     val (nearby, onNearby) = rememberNearby(dictionary)
     val searching = query.isNotBlank()
     // Changing tab once the title has scrolled away: the list starts right under the search field. Not on
@@ -100,8 +109,16 @@ fun IndexScreen(
     }
 
     // The search field and the tabs: on top of the list, or of the generic church.
-    val bar: @Composable () -> Unit = {
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+    // The letters above Articles and Lieux, to jump in their long lists: each with the index of its heading in the
+    // list (after the title and the bar; in Lieux, after the card of the places nearby too).
+    val letters: List<Pair<Char, Int>> = remember(tab, byLetter, placesByLetter) {
+        val groups = when (tab) { 0 -> byLetter; 1 -> placesByLetter; else -> emptyMap() }
+        var i = 2 + (if (tab == 1) 1 else 0)
+        groups.map { (l, list) -> (l to i).also { i += 1 + list.size } }
+    }
+    // church: the bar above the 3D view (no letters there: the view keeps one size, see below)
+    val bar: @Composable (church: Boolean) -> Unit = { church ->
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).onSizeChanged { if (!church) barHeight = it.height }) {
             // the search field, and À propos at its right: on every tab, even once the title has scrolled away
             Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
@@ -128,6 +145,17 @@ fun IndexScreen(
                 HomeTab("Lieux", tab == 1) { tab = 1 }
                 HomeTab("En 3D", tab == 3) { query = ""; tab = 3 }   // a search going on: the church all the same
             }
+            if (!church && (tab == 0 || tab == 1) && !searching && letters.size > 5) Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp),
+            ) {
+                for ((l, i) in letters) Text(
+                    l.toString(), fontFamily = Garamond, fontSize = 19.sp, fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    // jumps, not animations: an animation would build every row on the way
+                    modifier = Modifier.clickable(onClickLabel = "Aller à la lettre $l") { scope.launch { listState.scrollToItem(i, -barHeight) } }
+                        .padding(horizontal = 9.dp, vertical = 8.dp),
+                )
+            }
         }
     }
     // The generic church takes the whole screen under the bar; typing a search goes to the articles.
@@ -140,7 +168,7 @@ fun IndexScreen(
     if (showChurch || churchReady) Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         // the bar there too while hidden (invisible, out of TalkBack's way), so that the 3D view keeps its size when
         // its tab is opened: resized, the page had to draw the whole model again at that moment
-        Box(if (showChurch) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) { bar() }
+        Box(if (showChurch) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) { bar(true) }
         ChurchView(churchView(), Modifier.fillMaxWidth().weight(1f), hidden = !showChurch)
     }
     if (!showChurch) LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), state = listState, contentPadding = endPadding()) {
@@ -150,7 +178,7 @@ fun IndexScreen(
             // tabs made them jump when chosen.
             Hero()
         }
-        stickyHeader(key = "bar") { bar() }
+        stickyHeader(key = "bar") { bar(false) }
         when {
             tab == 2 && !searching -> {
                 labelledFigures(labelled, partsMap, parts, dictionary::intro, onLabelled, onPartsMap, onPart)

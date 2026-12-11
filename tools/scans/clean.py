@@ -10,6 +10,8 @@ import os, sys
 import cv2, numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "pipeline"))
+sys.path.insert(0, os.path.dirname(__file__))
+from extras import raw_path
 from build_figures import open_image  # repairs the PNGs with a damaged metadata chunk
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -38,7 +40,7 @@ for f in os.listdir(out):
     if f not in boxes: os.remove(os.path.join(out, f))
 kept_px = written = 0
 for f, bs in boxes.items():
-    im = open_image(os.path.join(ROOT, "data/raw/figures", f))
+    im = open_image(raw_path(f, ROOT))
     if im.mode in ("P", "LA", "RGBA"):
         im = im.convert("RGBA"); bg = Image.new("RGBA", im.size, "white"); bg.alpha_composite(im); im = bg
     g = np.array(im.convert("L"))

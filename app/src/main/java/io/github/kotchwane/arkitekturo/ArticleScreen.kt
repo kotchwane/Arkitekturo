@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -109,6 +110,8 @@ fun ArticleScreen(
     val mentions = remember(article) { letterMentions(article.blocks) }
     val layouts = remember(article.id) { HashMap<Int, TextLayoutResult>() }
     var flash by remember(article.id) { mutableStateOf<LetterAt?>(null) }
+    // how strongly it is marked: full, then fading out (the letter filled with the accent, a bar in the margin)
+    val flashA = remember(article.id) { androidx.compose.animation.core.Animatable(0f) }
     val figBlock = remember(article, focus) { if (focus?.part == 2) article.blocks.indexOfFirst { it is Block.Figure && it.id == focus.index } else -1 }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = when {
         focus?.part == 0 -> focus.index + 1
@@ -133,7 +136,10 @@ fun ArticleScreen(
             val line = lay.getLineTop(lay.getLineForOffset(m.start.coerceIn(0, lay.layoutInput.text.length)))
             listState.animateScrollBy(item.offset + line + with(density) { 7.dp.toPx() } - listState.layoutInfo.viewportSize.height / 3f)
         }
-        if (mark) { flash = m; delay(2500); if (flash == m) flash = null }
+        if (mark) {
+            flash = m; flashA.snapTo(1f); delay(2200)
+            if (flash == m) { flashA.animateTo(0f, androidx.compose.animation.core.tween(700)); if (flash == m) flash = null }
+        }
     }
     val toText: (Int, String) -> Unit = { f, l -> mentions[f to l]?.let { goTo(it) } }
     // From a letter on a drawing to the text, back returns to the drawing: where the list was, and the sheet if the
@@ -224,14 +230,19 @@ fun ArticleScreen(
             itemsIndexed(article.blocks, key = { i, _ -> i }) { i, block ->
                 when (block) {
                     is Block.Paragraph -> Text(
-                        withFound(spansToText(block.spans, colors.primary, onOpen, placesByBlock[i].orEmpty(), onPlace, hl(0, i) ?: flash?.takeIf { it.block == i }?.let { it.start until it.end }, onLetter, paper.letterText) { note = it },
+                        withFound(spansToText(block.spans, colors.primary, onOpen, placesByBlock[i].orEmpty(), onPlace, hl(0, i), onLetter, paper.letterText,
+                            flash = flash?.takeIf { it.block == i }?.let { it.start until it.end }, flashAlpha = flashA.value, onFlash = colors.onPrimary) { note = it },
                             foundIn[0 to i].orEmpty(), current, colors.primary, colors.onPrimary),
                         onTextLayout = { layouts[i] = it },
                         style = Reading.copy(
                             textAlign = when (block.align) { 'c' -> TextAlign.Center; 'r' -> TextAlign.End; else -> TextAlign.Start },
                             fontStyle = if (block.verse) FontStyle.Italic else FontStyle.Normal,
                         ),
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 7.dp),
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 7.dp).then(
+                            if (flash?.block == i) Modifier.drawBehind {
+                                // the bar in the left margin, beside the paragraph a letter led to
+                                val w = 4.dp.toPx(); drawRect(colors.primary.copy(alpha = flashA.value), androidx.compose.ui.geometry.Offset(-12.dp.toPx(), 0f), androidx.compose.ui.geometry.Size(w, size.height))
+                            } else Modifier),
                     )
                     is Block.Heading -> Text(
                         withFound(spansToText(block.spans, colors.primary, onOpen, placesByBlock[i].orEmpty(), onPlace, hl(0, i), onLetter, paper.letterText) { note = it },
@@ -338,6 +349,7 @@ fun spansToText(
     places: List<TextMention> = emptyList(), onPlace: (Int) -> Unit = {}, highlight: IntRange? = null,
     onLetter: (figure: Int, letter: String) -> Unit = { _, _ -> },
     letterInk: Color = accent,
+    flash: IntRange? = null, flashAlpha: Float = 0f, onFlash: Color = Color.White,
     onNote: (Int) -> Unit,
 ): AnnotatedString = buildAnnotatedString {
     val linked = mutableListOf<IntRange>()
@@ -370,6 +382,16 @@ fun spansToText(
     }
     highlight?.let { r ->
         if (r.first >= 0 && r.last < length) addStyle(SpanStyle(background = accent.copy(alpha = 0.16f)), r.first, r.last + 1)
+    }
+    // the letter a tap on a drawing led to: filled with the accent, its text in the colour that reads on it
+    flash?.let { r ->
+        if (r.first >= 0 && r.last < length && flashAlpha > 0f) {
+            // widened over the spaces around it: a single letter alone made too small a mark
+            val t = toAnnotatedString().text
+            val a = if (r.first > 0 && t[r.first - 1] == ' ') r.first - 1 else r.first
+            val b = if (r.last + 1 < t.length && t[r.last + 1] == ' ') r.last + 2 else r.last + 1
+            addStyle(SpanStyle(background = accent.copy(alpha = flashAlpha), color = if (flashAlpha > .5f) onFlash else Color.Unspecified), a, b)
+        }
     }
     for (p in places) {
         if (p.start < 0 || p.end > length || linked.any { it.first < p.end && p.start <= it.last }) continue

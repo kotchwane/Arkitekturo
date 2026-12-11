@@ -10,6 +10,15 @@ import os, subprocess, tempfile
 import cv2, numpy as np
 from PIL import Image
 
+def raw_path(f, root="."):
+    """The downloaded copy of drawing `f` (its name as in the articles): files with spaces in their names are
+    stored with underscores, and some with a lowercase first letter (as build_figures.py reads them)."""
+    d = os.path.join(root, "data/raw/figures")
+    for g in (f, f.replace(" ", "_")):
+        for h in (g, g[:1].lower() + g[1:]):
+            if os.path.exists(os.path.join(d, h)): return os.path.join(d, h)
+    return os.path.join(d, f)
+
 
 def _grey(p):
     im = Image.open(p)
