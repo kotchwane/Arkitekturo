@@ -1,11 +1,15 @@
 """Proposes where the letters his text names sit on a drawing, for an eye to check: template matching against the
 letters placed by eye so far (pipeline/letters.tsv, the engravings share one lettering and one scale on the Commons
 copies), at a few sizes. propose(path, letters, k) -> {letter: [(x, y, score)]}, the k best spots per letter."""
-import os, cv2, numpy as np
-from PIL import Image
+import os, random, cv2, numpy as np
+from PIL import Image, ImageFile
+
+ImageFile.LOAD_TRUNCATED_IMAGES = True   # a few Commons copies have a bad checksum on their colour profile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 R = 8  # half size of a template
+SAMPLE = 60  # templates kept per letter
+cv2.setNumThreads(1)  # one per process: batches.py runs several
 
 
 def grey(p):
@@ -27,7 +31,9 @@ def templates(skip=None):
         g = cache[f]
         if R <= x < g.shape[1] - R and R <= y < g.shape[0] - R:
             out.setdefault(l.rstrip("′"), []).append(g[y - R:y + R + 1, x - R:x + R + 1].copy())
-    return out
+    # a sample of each letter is enough: with ~12,000 letters placed, matching them all took an hour per batch
+    rnd = random.Random(0)
+    return {l: rnd.sample(ts, min(len(ts), SAMPLE)) for l, ts in out.items()}
 
 
 def propose(path, letters, T, k=3):
