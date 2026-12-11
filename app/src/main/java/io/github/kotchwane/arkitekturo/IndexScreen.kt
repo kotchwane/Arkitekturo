@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -81,7 +82,10 @@ fun IndexScreen(
     onPlace: (place: Int, building: Int?) -> Unit,
     onAbout: () -> Unit,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
+    // the text with its cursor: once the list has scrolled, the field is in the pinned header, made again when the
+    // results replace the list; with the text alone, it came back with the cursor at the start ("m", "a" gave "am")
+    var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    val query = field.text
     // 0 Articles, 1 Lieux, 2 Où regarder, 3 En 3D (the generic church): the home screen opens on "Où regarder", shown first.
     var tab by rememberSaveable { mutableIntStateOf(2) }
     var hits by remember { mutableStateOf<List<Hit>?>(null) }
@@ -93,6 +97,9 @@ fun IndexScreen(
         placeHits = p; hits = a
     }
     val listState = rememberLazyListState()
+    // New results start at the top. (They have keys of their own: with the articles' keys, the list kept the article
+    // the reader had jumped to in place, and jumped about among the results at each letter typed.)
+    LaunchedEffect(hits, placeHits) { if (query.isNotBlank()) listState.scrollToItem(0) }
     val byLetter = remember(entries) { entries.groupBy { Dictionary.fold(it.title).first().uppercaseChar() } }
     val placesByLetter = remember(places) { places.groupBy { Dictionary.fold(it.name).first().uppercaseChar() } }
     val scope = rememberCoroutineScope()
@@ -116,18 +123,24 @@ fun IndexScreen(
         var i = 2 + (if (tab == 1) 1 else 0)
         groups.map { (l, list) -> (l to i).also { i += 1 + list.size } }
     }
+    val showChurch = tab == 3 && !searching
     // church: the bar above the 3D view (no letters there: the view keeps one size, see below)
     val bar: @Composable (church: Boolean) -> Unit = { church ->
+        // the copy above the hidden 3D view never takes the focus: the keyboard's letters went into it (see below)
+        val ghost = church && !showChurch
         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).onSizeChanged { if (!church) barHeight = it.height }) {
             // the search field, and À propos at its right: on every tab, even once the title has scrolled away
             Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
-                value = query, onValueChange = { query = it }, singleLine = true,
+                value = field, singleLine = true, enabled = !ghost,
+                // a search starting far down a list: to the top in the same frame as the list changes, or the
+                // bar, pinned there, was made again and lost the focus (the keyboard closed after one letter)
+                onValueChange = { if (field.text.isBlank() && it.text.isNotBlank()) listState.requestScrollToItem(0); field = it },
                 modifier = Modifier.weight(1f),
                 placeholder = { Text(if (tab == 1) "Chercher une ville, une église…" else "Chercher un mot…", maxLines = 1) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
-                    if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, contentDescription = "Effacer") }
+                    if (query.isNotEmpty()) IconButton(onClick = { field = TextFieldValue() }) { Icon(Icons.Filled.Clear, contentDescription = "Effacer") }
                 },
                 shape = RoundedCornerShape(28.dp),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -143,7 +156,7 @@ fun IndexScreen(
                 HomeTab("Où regarder", tab == 2) { tab = 2 }
                 HomeTab("Articles", tab == 0) { tab = 0 }
                 HomeTab("Lieux", tab == 1) { tab = 1 }
-                HomeTab("En 3D", tab == 3) { query = ""; tab = 3 }   // a search going on: the church all the same
+                HomeTab("En 3D", tab == 3) { field = TextFieldValue(); tab = 3 }   // a search going on: the church all the same
             }
             if (!church && (tab == 0 || tab == 1) && !searching && letters.size > 5) Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp),
@@ -160,7 +173,6 @@ fun IndexScreen(
     }
     // The generic church takes the whole screen under the bar; typing a search goes to the articles.
     LaunchedEffect(searching) { if (searching && tab == 3) tab = 0 }
-    val showChurch = tab == 3 && !searching
     Box(Modifier.fillMaxSize()) {
     // Once made, the 3D view stays attached even behind the other tabs (covered by the list), so that the WebView's
     // first drawing and the upload of the model to the graphics chip are done before its tab is opened: they were
@@ -200,7 +212,7 @@ fun IndexScreen(
                     )
                 }
                 if (h != null && h.isEmpty()) item(key = "none") { Empty("Aucun article") }
-                if (h != null) items(h, key = { it.id }) { hit -> HitRow(hit) { onOpen(hit.id) } }
+                if (h != null) items(h, key = { "s${it.id}" }) { hit -> HitRow(hit) { onOpen(hit.id) } }
             }
             !searching -> placesList(places, nearby, onNearby) { onPlace(it, null) }
             else -> {
