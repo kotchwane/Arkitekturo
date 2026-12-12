@@ -21,6 +21,11 @@ The app is in French, like the *Dictionnaire*.
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="160" alt="Inside the church in 3D">
 </p>
 
+<p align="center">
+  <a href="https://f-droid.org/packages/io.github.kotchwane.arkitekturo/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="80" alt="Get it on F-Droid"></a>
+</p>
+<p align="center">Or download the APK from the <a href="https://github.com/kotchwane/Arkitekturo/releases/latest">GitHub releases</a>.</p>
+
 ## What it does
 
 - **Où regarder** — explore a church by its parts. Touch a portal, a rose window or a flying buttress on his ideal
