@@ -157,6 +157,16 @@ fun ArticleScreen(
         }
     }
     val toText: (Int, String) -> Unit = { f, l -> mentions[f to l]?.let { goTo(it) } }
+    // where the text calls each note (its first call): its number at the foot of the page goes back there
+    val noteCalls = remember(article) {
+        buildMap {
+            article.blocks.forEachIndexed { i, b ->
+                if (b !is Block.Paragraph) return@forEachIndexed
+                var at = 0
+                for (sp in b.spans) { if (sp.note != null && sp.note !in this) put(sp.note, LetterAt(i, at, at + sp.text.length)); at += sp.text.length }
+            }
+        }
+    }
     // From a letter on a drawing to the text, back returns to the drawing: where the list was, and the sheet if the
     // letter was touched in it ("index,offset,figure,letter"; figure -1: the drawing in the article)
     var comeBack by rememberSaveable(article.id) { mutableStateOf<String?>(null) }
@@ -174,6 +184,12 @@ fun ArticleScreen(
         }
     }
     BackHandler(enabled = comeBack != null) { back() }
+    // from a note's number to its call, back returns to the notes
+    fun toCall(n: Int) {
+        val m = noteCalls[n] ?: return
+        comeBack = "${listState.firstVisibleItemIndex},${listState.firstVisibleItemScrollOffset},-1,"
+        goTo(m)
+    }
     // Searching in the article: the word, its matches, the one shown; the list of all of them.
     var searching by rememberSaveable(article.id) { mutableStateOf(false) }
     var query by rememberSaveable(article.id) { mutableStateOf("") }
@@ -284,7 +300,12 @@ fun ArticleScreen(
                     HorizontalDivider(Modifier.padding(bottom = 12.dp).widthIn(max = 120.dp), color = colors.outline)
                     article.notes.forEachIndexed { i, n ->
                         Text(
-                            buildAnnotatedString { withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("${i + 1}. ") }; append(withFound(spansToText(n, colors.primary, onOpen, placesByNote[i].orEmpty(), onPlace, hl(1, i)) {}, foundIn[1 to i].orEmpty(), current, colors.primary, colors.onPrimary)) },
+                            buildAnnotatedString {
+                                // the number, a link back to where the text calls the note (when it does)
+                                if (noteCalls.containsKey(i + 1)) withLink(LinkAnnotation.Clickable("c${i + 1}", TextLinkStyles(SpanStyle(color = colors.primary, fontWeight = FontWeight.SemiBold))) { toCall(i + 1) }) { append("${i + 1}.") }
+                                else withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("${i + 1}.") }
+                                append(" ")
+                                append(withFound(spansToText(n, colors.primary, onOpen, placesByNote[i].orEmpty(), onPlace, hl(1, i)) {}, foundIn[1 to i].orEmpty(), current, colors.primary, colors.onPrimary)) },
                             style = Reading.copy(fontSize = 16.sp, lineHeight = 22.sp, textAlign = TextAlign.Start),
                             onTextLayout = { noteLayouts[i] = it },
                             modifier = Modifier.padding(vertical = 3.dp).onPlaced { noteTops[i] = it.positionInParent().y + with(density) { 16.dp.toPx() } },
