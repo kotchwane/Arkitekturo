@@ -91,27 +91,27 @@ fun FigureScreen(
     val start = figures.indexOfFirst { it.id == figureId }.coerceAtLeast(0)
     val pager = rememberPagerState(initialPage = start) { figures.size }
     val paper = LocalPaper.current
-    Column(Modifier.fillMaxSize().background(paper.paper)) {
+    Column(Modifier.fillMaxSize().background(paper.screen)) {
         TopAppBar(
             title = {
                 val f = figures.getOrNull(pager.currentPage)
                 Column {
-                    Text(title, fontFamily = Garamond, fontSize = 20.sp, maxLines = 1, color = paper.ink)
+                    Text(title, fontFamily = Garamond, fontSize = 20.sp, maxLines = 1, color = paper.onScreen)
                     Text(
                         listOfNotNull(caption(pager.currentPage), f?.number?.let { "Fig. $it" }, f?.engraver?.let { "gravé par $it" }, "${pager.currentPage + 1} / ${figures.size}").joinToString(" · "),
-                        fontSize = 13.sp, color = paper.ink.copy(alpha = 0.7f),
+                        fontSize = 13.sp, color = paper.onScreen.copy(alpha = 0.7f),
                     )
                 }
             },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = paper.ink) } },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = paper.onScreen) } },
             actions = {
                 // The drawing where it stands in his text, with what he says of it.
                 if (onText != null) TextButton(onClick = { figures.getOrNull(pager.currentPage)?.let { onText(it.id) } }) {
-                    Text("Dans le texte", color = paper.accent)
+                    Text("Dans le texte", color = MaterialTheme.colorScheme.primary)
                 }
-                HomeButton(tint = paper.ink)
+                HomeButton(tint = paper.onScreen)
             },
-            colors = TopAppBarDefaults.topAppBarColors(containerColor = paper.paper),
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = paper.screen),
         )
         HorizontalPager(pager, Modifier.fillMaxSize().navigationBarsPadding(), beyondViewportPageCount = 1) { page ->
             val f = figures[page]

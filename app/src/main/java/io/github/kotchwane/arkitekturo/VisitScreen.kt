@@ -205,13 +205,14 @@ fun PlaceScreen(
                     n++
                 }
             }
-            // The articles that say the most of it.
+            // The articles that say the most of it; each opens at its first passage on the place (its top said nothing
+            // of it, the user, 2026-12-12).
             val byArticle = sections.flatMap { it.mentions }.groupBy { it.article }.entries.sortedByDescending { it.value.size }.take(6)
             if (byArticle.isNotEmpty()) {
                 item(key = "understand") { BlockHead("Pour comprendre", "Les articles qui en parlent le plus") }
                 items(byArticle, key = { "u${it.key}" }) { (a, list) ->
                     Row(
-                        Modifier.fillMaxWidth().clickable { onArticle(a) }.heightIn(min = 48.dp).padding(horizontal = 20.dp, vertical = 8.dp),
+                        Modifier.fillMaxWidth().clickable { onMention(list.minWith(compareBy({ it.part }, { it.index }, { it.start }))) }.heightIn(min = 48.dp).padding(horizontal = 20.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(list.first().articleTitle + " ›", fontFamily = Garamond, fontSize = 20.sp, color = colors.primary, modifier = Modifier.weight(1f))
@@ -232,7 +233,8 @@ fun PlaceScreen(
 private fun PartHead(s: VisitPart) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 6.dp)) {
-        Text(s.name, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 27.sp, lineHeight = 31.sp, color = colors.primary)
+        Text(s.name, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 27.sp, lineHeight = 31.sp)
+        TitleRule()
         val meta = buildAnnotatedString {
             s.centuries.forEachIndexed { i, c -> if (i > 0) append(", "); appendWithCenturies(c) }
             val rest = listOfNotNull(
@@ -250,6 +252,7 @@ private fun PartHead(s: VisitPart) {
 private fun BlockHead(title: String, lead: String) {
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 4.dp)) {
         Text(title, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 26.sp)
+        TitleRule()
         Text(lead, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

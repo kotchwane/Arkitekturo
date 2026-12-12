@@ -203,15 +203,15 @@ fun LetterSheet(
     // Most of the screen; the panel's own drag is off so that the drawing can be moved (back, × or the dimmed top close it).
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val screenH = LocalConfiguration.current.screenHeightDp.dp
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = paper.paper, dragHandle = null, sheetGesturesEnabled = false) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = paper.screen, dragHandle = null, sheetGesturesEnabled = false) {
         Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     (f.number?.let { "Fig. $it" } ?: "Le dessin") + (if (letter.isNotEmpty()) ", en $letter" else ""), fontFamily = Garamond, fontSize = 20.sp,
-                    fontWeight = FontWeight.SemiBold, color = paper.ink, modifier = Modifier.weight(1f),
+                    fontWeight = FontWeight.SemiBold, color = paper.onScreen, modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = onWhole) { Text("Dessin entier") }
-                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Fermer", tint = paper.ink) }
+                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Fermer", tint = paper.onScreen) }
             }
             BoxWithConstraints(
                 Modifier.fillMaxWidth().height(screenH * 0.8f - 104.dp).padding(horizontal = 12.dp).clip(RoundedCornerShape(4.dp)),
@@ -228,11 +228,11 @@ fun LetterSheet(
                     mutableStateOf(
                         if (all.isEmpty()) clamp(fit, 0f, 0f)
                         else {
-                            // Up to twice the panel's width, centred on the letter (on all of them when it is engraved
-                            // several times, as long as they fit).
+                            // Up to 1.6 times the panel’s width (twice was a little too close), centred on the letter (on all of
+                            // them when it is engraved several times, as long as they fit).
                             val spanX = all.maxOf { it.x } - all.minOf { it.x }
                             val spanY = (all.maxOf { it.y } - all.minOf { it.y }) * ratio
-                            val w = bw * minOf(2f, 0.8f / spanX.coerceAtLeast(0.01f), 0.8f * (bh / bw) / spanY.coerceAtLeast(0.01f)).coerceAtLeast(1f)
+                            val w = bw * minOf(1.6f, 0.8f / spanX.coerceAtLeast(0.01f), 0.8f * (bh / bw) / spanY.coerceAtLeast(0.01f)).coerceAtLeast(1f)
                             val fx = all.map { it.x }.average().toFloat(); val fy = all.map { it.y }.average().toFloat()
                             clamp(w, bw / 2 - w * fx, bh / 2 - w * ratio * fy)
                         },

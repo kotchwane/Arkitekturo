@@ -67,10 +67,10 @@ fun LazyListScope.labelledFigures(
 ) {
     if (figures.isEmpty() && map == null) return
     item(key = "labelsTitle") {
-        Text(
-            "Toucher le dessin", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 24.sp,
-            color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp),
-        )
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp)) {
+            Text("Toucher le dessin", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 24.sp)
+            TitleRule()
+        }
     }
     if (map != null) item(key = "partsMap") { MapCard(map, parts, introOf, onMap, onPart) }
     val groups = figures.groupBy { it.group }
@@ -107,7 +107,7 @@ private fun MapCard(map: PartsMap, parts: List<PartEntry>, introOf: (Int) -> Str
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(6.dp)).background(paper.paper)
             .border(1.dp, paper.rule, RoundedCornerShape(6.dp)).padding(10.dp),
-    ) {
+    ) { OnPaper {
         Text(
             "L’église, partie par partie", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 20.sp,
             color = paper.ink, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp), textAlign = TextAlign.Center,
@@ -134,7 +134,7 @@ private fun MapCard(map: PartsMap, parts: List<PartEntry>, introOf: (Int) -> Str
                 elsewhere.forEach { p -> AssistChip(onClick = { onPart(p) }, label = { Text(p.name) }) }
             }
         }
-    }
+    } }
 }
 
 /** The opening of an article, in his words, between French quotation marks. */
@@ -214,24 +214,26 @@ private fun TouchScreen(
     actions: @Composable () -> Unit = {}, below: @Composable () -> Unit = {}, subtitle: String? = null, panel: @Composable (Int) -> Unit,
 ) {
     val paper = LocalPaper.current
-    Column(Modifier.fillMaxSize().background(paper.paper)) {
+    Column(Modifier.fillMaxSize().background(paper.screen)) {
         TopAppBar(
-            title = { Text(barTitle, fontFamily = Garamond, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = paper.ink) },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = paper.ink) } },
-            actions = { actions(); HomeButton(tint = paper.ink) },
-            colors = TopAppBarDefaults.topAppBarColors(containerColor = paper.paper),
+            title = { Text(barTitle, fontFamily = Garamond, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = paper.onScreen) },
+            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = paper.onScreen) } },
+            actions = { actions(); HomeButton(tint = paper.onScreen) },
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = paper.screen),
         )
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
             Text(
-                buildAnnotatedString { appendWithCenturies(title) }, fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 26.sp, color = paper.ink,
+                buildAnnotatedString { appendWithCenturies(title) }, fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 26.sp, color = paper.onScreen,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = if (subtitle == null) 6.dp else 0.dp),
             )
             // where it is: "Cathédrale Notre-Dame de Paris"
             subtitle?.let {
-                Text(it, fontFamily = Garamond, fontStyle = FontStyle.Italic, fontSize = 18.sp, color = paper.ink.copy(alpha = 0.75f),
+                Text(it, fontFamily = Garamond, fontStyle = FontStyle.Italic, fontSize = 18.sp, color = paper.onScreen.copy(alpha = 0.75f),
                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 6.dp))
             }
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // Framed in the dark theme: a margin, then the paper.
+            val frame = if (paper.framed) Modifier.padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(4.dp)).background(paper.paper).padding(6.dp) else Modifier
+            BoxWithConstraints(Modifier.fillMaxWidth().then(frame)) {
                 val w = maxWidth
                 val h = w * figure.height / figure.width
                 Box(Modifier.size(w, h)) {
@@ -254,7 +256,7 @@ private fun TouchScreen(
 private fun PanelRow(name: String, button: String, onClick: () -> Unit) {
     val paper = LocalPaper.current
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(paper.accent))
+        Box(Modifier.size(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
         Text(name, fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 25.sp,
             modifier = Modifier.padding(start = 10.dp, end = 8.dp).weight(1f))
         Button(onClick = onClick) { Text(button, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -268,7 +270,7 @@ fun LabelScreen(lf: LabelledFigure, introOf: (Int) -> String?, onBack: () -> Uni
     var selected by rememberSaveable(lf.figure.id) { mutableStateOf<Int?>(null) }
     TouchScreen(
         figureSource(lf), lf.title, lf.figure, lf.labels.map { it.x to it.y }, lf.labels.map { it.name }, selected, { selected = it }, onBack,
-        actions = { IconButton(onClick = { onArticle(lf.article) }) { Text("Lire", color = paper.accent) } }, subtitle = lf.where,
+        actions = { IconButton(onClick = { onArticle(lf.article) }) { Text("Lire", color = MaterialTheme.colorScheme.primary) } }, subtitle = lf.where,
     ) { i ->
         val l = lf.labels[i]
         PanelRow(l.name, "Lire « ${l.articleTitle} »") { onArticle(l.article) }

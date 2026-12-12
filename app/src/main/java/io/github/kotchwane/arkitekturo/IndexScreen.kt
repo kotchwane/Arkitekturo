@@ -4,6 +4,14 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,6 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -68,11 +78,15 @@ fun IndexScreen(
     onPartsMap: () -> Unit,
     onPart: (PartEntry) -> Unit,
     churchView: () -> android.webkit.WebView,
+    churchReady: Boolean,
     onLabelled: (LabelledFigure) -> Unit,
     onPlace: (place: Int, building: Int?) -> Unit,
     onAbout: () -> Unit,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
+    // the text with its cursor: once the list has scrolled, the field is in the pinned header, made again when the
+    // results replace the list; with the text alone, it came back with the cursor at the start ("m", "a" gave "am")
+    var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    val query = field.text
     // 0 Articles, 1 Lieux, 2 Où regarder, 3 En 3D (the generic church): the home screen opens on "Où regarder", shown first.
     var tab by rememberSaveable { mutableIntStateOf(2) }
     var hits by remember { mutableStateOf<List<Hit>?>(null) }
@@ -84,27 +98,62 @@ fun IndexScreen(
         placeHits = p; hits = a
     }
     val listState = rememberLazyListState()
+    // New results start at the top. (They have keys of their own: with the articles' keys, the list kept the article
+    // the reader had jumped to in place, and jumped about among the results at each letter typed.)
+    LaunchedEffect(hits, placeHits) { if (query.isNotBlank()) listState.scrollToItem(1) }
     val byLetter = remember(entries) { entries.groupBy { Dictionary.fold(it.title).first().uppercaseChar() } }
+    val placesByLetter = remember(places) { places.groupBy { Dictionary.fold(it.name).first().uppercaseChar() } }
+    val scope = rememberCoroutineScope()
+    // the bar's height: a jump to a letter puts its first line just under it, not behind it
+    var barHeight by remember { mutableIntStateOf(0) }
     val (nearby, onNearby) = rememberNearby(dictionary)
-    val searching = query.isNotBlank()
-    // Changing tab once the title has scrolled away: the list starts right under the search field. Not on
-    // coming back to this screen, which keeps its place.
+    // Each list has its own search (Articles: the articles; Lieux: the places), under the tabs; none on the other two.
+    val searching = query.isNotBlank() && (tab == 0 || tab == 1)
+    // a search's words carried to the other list ("3 lieux pour « reims » →"); otherwise a new tab starts afresh
+    var carry by remember { mutableStateOf(false) }
+    // Changing tab once the title has scrolled away: the list starts right under the tabs. Not on coming back to
+    // this screen, which keeps its place (and its search).
     var shownTab by rememberSaveable { mutableIntStateOf(tab) }
     LaunchedEffect(tab) {
-        if (tab != shownTab && listState.firstVisibleItemIndex >= 1) listState.scrollToItem(1)
+        if (tab != shownTab) {
+            if (!carry) field = TextFieldValue()
+            carry = false
+            if (listState.firstVisibleItemIndex >= 1) listState.scrollToItem(1)
+        }
         shownTab = tab
     }
+    // back clears the search first
+    BackHandler(enabled = searching) { field = TextFieldValue() }
 
-    // The search field and the tabs: on top of the list, or of the generic church.
-    val bar: @Composable () -> Unit = {
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
-            OutlinedTextField(
-                value = query, onValueChange = { query = it }, singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp),
-                placeholder = { Text(if (tab == 1) "Chercher une ville, une église…" else "Chercher un mot…", maxLines = 1) },
+    // The tabs, and under them in Articles and Lieux the search field: on top of the list, or of the generic church.
+    // The letters above Articles and Lieux, to jump in their long lists: each with the index of its heading in the
+    // list (after the title and the bar; in Lieux, after the card of the places nearby too).
+    val letters: List<Pair<Char, Int>> = remember(tab, byLetter, placesByLetter) {
+        val groups = when (tab) { 0 -> byLetter; 1 -> placesByLetter; else -> emptyMap() }
+        var i = 2 + (if (tab == 1) 1 else 0)
+        groups.map { (l, list) -> (l to i).also { i += 1 + list.size } }
+    }
+    val showChurch = tab == 3
+    // church: the bar above the 3D view (the tabs only: the view keeps one size, see below)
+    val bar: @Composable (church: Boolean) -> Unit = { church ->
+        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).onSizeChanged { if (!church) barHeight = it.height }) {
+            PrimaryTabRow(selectedTabIndex = listOf(2, 0, 1, 3).indexOf(tab), containerColor = MaterialTheme.colorScheme.background) {
+                HomeTab("Où regarder", tab == 2) { tab = 2 }
+                HomeTab("Articles", tab == 0) { tab = 0 }
+                HomeTab("Lieux", tab == 1) { tab = 1 }
+                HomeTab("En 3D", tab == 3) { tab = 3 }
+            }
+            // the search of the list below, saying what it searches
+            if (!church && (tab == 0 || tab == 1)) OutlinedTextField(
+                value = field, singleLine = true,
+                // a search starting far down a list: to the top in the same frame as the list changes, or the
+                // bar, pinned there, was made again and lost the focus (the keyboard closed after one letter)
+                onValueChange = { if (field.text.isBlank() && it.text.isNotBlank()) listState.requestScrollToItem(1); field = it },
+                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp),
+                placeholder = { Text(if (tab == 1) "Chercher une ville, une église…" else "Chercher dans les articles…", maxLines = 1) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
-                    if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, contentDescription = "Effacer") }
+                    if (query.isNotEmpty()) IconButton(onClick = { field = TextFieldValue() }) { Icon(Icons.Filled.Clear, contentDescription = "Effacer") }
                 },
                 shape = RoundedCornerShape(28.dp),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -112,32 +161,38 @@ fun IndexScreen(
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 ),
             )
-            PrimaryTabRow(selectedTabIndex = listOf(2, 0, 1, 3).indexOf(tab), containerColor = MaterialTheme.colorScheme.background) {
-                HomeTab("Où regarder", tab == 2) { tab = 2 }
-                HomeTab("Articles", tab == 0) { tab = 0 }
-                HomeTab("Lieux", tab == 1) { tab = 1 }
-                HomeTab("En 3D", tab == 3) { query = ""; tab = 3 }   // a search going on: the church all the same
+            if (!church && (tab == 0 || tab == 1) && !searching && letters.size > 5) Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp),
+            ) {
+                for ((l, i) in letters) Text(
+                    l.toString(), fontFamily = Garamond, fontSize = 19.sp, fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    // jumps, not animations: an animation would build every row on the way
+                    modifier = Modifier.clickable(onClickLabel = "Aller à la lettre $l") { scope.launch { listState.scrollToItem(i, -barHeight) } }
+                        .padding(horizontal = 9.dp, vertical = 8.dp),
+                )
             }
         }
     }
-    // The generic church takes the whole screen under the bar; typing a search goes to the articles.
-    LaunchedEffect(searching) { if (searching && tab == 3) tab = 0 }
-    if (tab == 3 && !searching) {
-        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
-            bar()
-            ChurchView(churchView(), Modifier.fillMaxWidth().weight(1f))
-        }
-        return
+    // The generic church takes the whole screen under the title and the tabs.
+    Box(Modifier.fillMaxSize()) {
+    // Once made, the 3D view stays attached even behind the other tabs (covered by the list), so that the WebView's
+    // first drawing and the upload of the model to the graphics chip are done before its tab is opened: they were
+    // what made it slow to open. Same place in the tree in both cases, so it is never detached in between.
+    if (showChurch || churchReady) Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
+        // the bar there too while hidden (invisible, out of TalkBack's way), so that the 3D view keeps its size when
+        // its tab is opened: resized, the page had to draw the whole model again at that moment
+        Column(if (showChurch) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}) { Hero(onAbout); bar(true) }
+        ChurchView(churchView(), Modifier.fillMaxWidth().weight(1f), hidden = !showChurch)
     }
-
-    LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), state = listState, contentPadding = endPadding()) {
-        // While searching, the results come right under the search field.
-        if (!searching) item(key = "hero") {
+    if (!showChurch) LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(), state = listState, contentPadding = endPadding()) {
+        // (searching, the list scrolls so that the results come right under the field)
+        item(key = "hero") {
             // Only the title: "Où regarder" opens on the drawing of his cathedral, and a band of it above the other
             // tabs made them jump when chosen.
-            Hero(onAbout = onAbout)
+            Hero(onAbout)
         }
-        stickyHeader(key = "bar") { bar() }
+        stickyHeader(key = "bar") { bar(false) }
         when {
             tab == 2 && !searching -> {
                 labelledFigures(labelled, partsMap, parts, dictionary::intro, onLabelled, onPartsMap, onPart)
@@ -146,23 +201,23 @@ fun IndexScreen(
                 item(key = "h$letter") { LetterHeader(letter) }
                 items(list, key = { it.id }) { e -> EntryRow(e) { onOpen(e.id) } }
             }
-            tab != 1 -> {
+            tab == 0 -> {
                 val h = hits
                 val ph = placeHits.orEmpty()
-                // The places are in the other tab; a single line says so when some match.
+                // The places are in the other tab; a single line says so when some match, and takes the search there.
                 if (ph.isNotEmpty()) item(key = "toPlaces") {
                     val n = ph.count { it.building == null }.takeIf { it > 0 } ?: ph.size
                     Text(
                         (if (n == 1) "1 lieu" else "$n lieux") + " pour « ${query.trim()} » →",
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.fillMaxWidth().clickable { tab = 1 }.padding(horizontal = 20.dp, vertical = 12.dp),
+                        modifier = Modifier.fillMaxWidth().clickable { carry = true; tab = 1 }.padding(horizontal = 20.dp, vertical = 12.dp),
                     )
                 }
                 if (h != null && h.isEmpty()) item(key = "none") { Empty("Aucun article") }
-                if (h != null) items(h, key = { it.id }) { hit -> HitRow(hit) { onOpen(hit.id) } }
+                if (h != null) items(h, key = { "s${it.id}" }) { hit -> HitRow(hit) { onOpen(hit.id) } }
             }
-            !searching -> placesList(places, nearby, onNearby) { onPlace(it, null) }
-            else -> {
+            tab == 1 && !searching -> placesList(places, nearby, onNearby) { onPlace(it, null) }
+            tab == 1 -> {
                 val ph = placeHits
                 if (ph != null && ph.isEmpty()) item(key = "none") { Empty("Aucun lieu") }
                 if (ph != null) items(ph, key = { "p${it.place.id}-${it.building?.id}" }) { hit ->
@@ -175,6 +230,7 @@ fun IndexScreen(
             }
         }
     }
+    }
 }
 
 /** A tab of the home screen; four fit across a phone, so without the usual padding on the sides. */
@@ -185,28 +241,20 @@ private fun HomeTab(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
+/** The name, and whose work it is, on one line with À propos: the height of a top bar. (The dictionary's full
+ *  title, over two lines here, took twice that on every tab; it is at the top of À propos.) */
 @Composable
 private fun Hero(onAbout: () -> Unit) {
-    Column(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp)) {
-            // the title, and the credits (À propos) at its right
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Arkitekturo", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 34.sp, modifier = Modifier.weight(1f))
-                IconButton(onClick = onAbout) {
-                    Icon(Icons.Outlined.Info, contentDescription = "À propos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            Text(
-                buildAnnotatedString {
-                    val sup = SpanStyle(baselineShift = androidx.compose.ui.text.style.BaselineShift.Superscript, fontSize = 0.7.em)
-                    append("Viollet-le-Duc · Dictionnaire raisonné de l’architecture française du XI")
-                    withStyle(sup) { append("e") }
-                    append(" au XVI")
-                    withStyle(sup) { append("e") }
-                    append(" siècle")
-                },
-                fontFamily = Garamond, fontSize = 17.sp, lineHeight = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f)) {
+            Text("Arkitekturo", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, maxLines = 1,
+                modifier = Modifier.alignByBaseline())
+            Text("d’après Viollet-le-Duc", fontFamily = Garamond, fontStyle = FontStyle.Italic, fontSize = 17.sp, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.alignByBaseline().padding(start = 10.dp))
+        }
+        IconButton(onClick = onAbout) {
+            Icon(Icons.Outlined.Info, contentDescription = "À propos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

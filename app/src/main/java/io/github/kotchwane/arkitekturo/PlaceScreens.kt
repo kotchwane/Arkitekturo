@@ -91,7 +91,6 @@ fun LazyListScope.placesList(
 fun LetterHeader(letter: Char) {
     Text(
         letter.toString(), fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 22.sp,
-        color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(horizontal = 20.dp, vertical = 4.dp),
     )
 }

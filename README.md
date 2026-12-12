@@ -18,7 +18,7 @@ The app is in French, like the *Dictionnaire*.
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="160" alt="A drawing with names to touch">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="160" alt="The page of a place: Vézelay">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="160" alt="An article and its drawing">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="160" alt="The church in 3D">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="160" alt="Inside the church in 3D">
 </p>
 
 ## What it does

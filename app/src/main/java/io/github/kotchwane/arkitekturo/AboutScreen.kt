@@ -3,6 +3,11 @@ package io.github.kotchwane.arkitekturo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -133,6 +138,11 @@ fun AboutScreen(onBack: () -> Unit) {
             item(key = "head") {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                     Text("Arkitekturo" + if (version.isNotEmpty()) " $version" else "", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 26.sp)
+                    // the work it is made from, in full (the home screen says only « d’après Viollet-le-Duc »)
+                    Text(
+                        withSuperscripts("D’après le Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle d’Eugène Viollet-le-Duc (1854–1868)."),
+                        fontFamily = Garamond, fontSize = 17.sp, lineHeight = 23.sp, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
+                    )
                     Text(
                         "Découvrir et comprendre l’architecture médiévale à travers le chef-d’œuvre de Viollet-le-Duc.",
                         fontFamily = Garamond, fontStyle = FontStyle.Italic, fontSize = 17.sp, lineHeight = 23.sp, color = colors.onSurfaceVariant,
@@ -144,6 +154,9 @@ fun AboutScreen(onBack: () -> Unit) {
                     )
                 }
             }
+            item(key = "theme") { ThemeChoice() }
+            // how the drawings look in the dark: not asked when the app is always light
+            if (Appearance.theme != 1) item(key = "night") { NightChoice() }
             CREDITS.forEach { c ->
                 item(key = c.title) {
                     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
@@ -172,6 +185,55 @@ fun AboutScreen(onBack: () -> Unit) {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** The dark theme's drawings: as printed, or à la craie. */
+/** Light or dark: as the phone (the default), or always one of them. */
+@Composable
+private fun ThemeChoice() {
+    val context = LocalContext.current
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
+        Text("Thème", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
+        listOf(0 to "Comme le téléphone", 1 to "Clair", 2 to "Sombre").forEach { (t, label) ->
+            Row(
+                Modifier.fillMaxWidth().padding(top = 2.dp).clip(RoundedCornerShape(6.dp))
+                    .selectable(selected = Appearance.theme == t, role = Role.RadioButton) { Appearance.setTheme(context, t) }
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = Appearance.theme == t, onClick = null, modifier = Modifier.padding(end = 12.dp))
+                Text(label, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NightChoice() {
+    val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
+        Text("En mode sombre", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
+        Text("En mode sombre, afficher les dessins :", fontFamily = Garamond, fontSize = 17.sp, lineHeight = 24.sp,
+            modifier = Modifier.padding(top = 6.dp))
+        listOf(
+            Triple(false, "Sur papier", "Tels qu’ils ont été gravés et imprimés, sur un papier atténué."),
+            Triple(true, "À la craie", "Traits clairs sur fond sombre : plus reposant la nuit, mais ombres et lumières sont inversées."),
+        ).forEach { (chalk, label, detail) ->
+            Row(
+                Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(6.dp))
+                    .selectable(selected = Appearance.chalk == chalk, role = Role.RadioButton) { Appearance.setChalk(context, chalk) }
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                RadioButton(selected = Appearance.chalk == chalk, onClick = null, modifier = Modifier.padding(top = 2.dp, end = 12.dp))
+                Column {
+                    Text(label, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
+                    Text(detail, fontFamily = Garamond, fontSize = 16.sp, lineHeight = 21.sp, color = colors.onSurfaceVariant)
                 }
             }
         }

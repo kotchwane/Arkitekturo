@@ -30,7 +30,7 @@ def one(d):
 
 
 if __name__ == "__main__":
-    with ProcessPoolExecutor(8) as ex: items = list(ex.map(one, want.values(), chunksize=8))
+    with ProcessPoolExecutor(max(1, os.cpu_count() // 2)) as ex: items = list(ex.map(one, want.values(), chunksize=8))
     os.makedirs("build/letters", exist_ok=True)
     b = [items[i:i + per] for i in range(0, len(items), per)]
     json.dump(b, open("build/letters/batches.json", "w"), ensure_ascii=False)

@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Appearance.load(this)
         setContent { ArkitekturoTheme { App() } }
     }
 }
@@ -112,7 +113,7 @@ private fun App() {
     saved.SaveableStateProvider(keyOf(stack.lastIndex)) {
     when (top) {
         Screen.Index -> IndexScreen(d, entries, places, partsMap, parts, labelled, open, onPartsMap = { stack.add(Screen.PartsMap) },
-            onPart = { p -> stack.add(Screen.Part(p.id)) }, churchView = churchView,
+            onPart = { p -> stack.add(Screen.Part(p.id)) }, churchView = churchView, churchReady = church != null,
             onLabelled = { stack.add(Screen.Labels(it.figure.id)) }, onPlace = { p, b -> stack.add(Screen.Place(p, b)) },
             onAbout = { stack.add(Screen.About) })
         Screen.About -> AboutScreen(onBack = back)
@@ -127,7 +128,7 @@ private fun App() {
             val mentions = remember(a) { letterMentions(a.blocks) }
             FigureScreen(a.title, a.figures, top.figure, onBack = back, onText = { inText(a.id, it) }, letters = a.letters,
                 // on top of the drawing, so that back returns to it
-                onLetter = { f, l -> mentions[f to l]?.let { m -> stack.add(Screen.Read(a.id, Focus(0, m.block, m.start, m.end))) } },
+                onLetter = { f, l -> mentions[f to l]?.let { m -> stack.add(Screen.Read(a.id, Focus(0, m.block, m.start, m.end, letter = true))) } },
                 tappable = { f, l -> (f to l) in mentions })
         }
         is Screen.Place -> WithPlace(d, placeCache, top.place) { p ->

@@ -4,10 +4,10 @@ usage: propose.py  -> build/extras/proposals.tsv, build/extras/batches.json"""
 import json, os, sys
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(__file__))
-from extras import extras
+from extras import extras, raw_path
 
 def one(f):
-    try: return f, extras(f"data/raw/figures/{f}")
+    try: return f, extras(raw_path(f))
     except Exception as e: return f, []
 
 if __name__ == "__main__":
@@ -22,7 +22,7 @@ if __name__ == "__main__":
         fs = []
         for b in a["blocks"]:
             f = b.get("f") if b.get("t") == "fig" else None
-            if f and f not in seen and not f.lower().endswith(".svg") and os.path.exists(f"data/raw/figures/{f}"):
+            if f and f not in seen and not f.lower().endswith(".svg") and os.path.exists(raw_path(f)):
                 seen.add(f); fs.append((b.get("n") or "", f))
         if fs: by_art.append((a["title"], fs))
     by_art.sort(key=lambda x: -len(x[1]))
