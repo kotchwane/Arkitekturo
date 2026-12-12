@@ -55,6 +55,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -110,15 +112,23 @@ fun ArticleScreen(
     // where the text first names each letter of each drawing: touching it on a drawing goes there
     val mentions = remember(article) { letterMentions(article.blocks) }
     val layouts = remember(article.id) { HashMap<Int, TextLayoutResult>() }
+    // the notes, all in one item: each one's layout and its top in that item, to go to a line in them
+    val noteLayouts = remember(article.id) { HashMap<Int, TextLayoutResult>() }
+    val noteTops = remember(article.id) { HashMap<Int, Float>() }
     var flash by remember(article.id) { mutableStateOf<LetterAt?>(null) }
     // how strongly it is marked: full, then fading out (the letter filled with the accent, its line tinted);
     // and a ring closing in on it twice, as the rings on the drawings, so that the eye finds it
     val flashA = remember(article.id) { androidx.compose.animation.core.Animatable(0f) }
     val ringA = remember(article.id) { androidx.compose.animation.core.Animatable(1f) }
     val figBlock = remember(article, focus) { if (focus?.part == 2) article.blocks.indexOfFirst { it is Block.Figure && it.id == focus.index } else -1 }
+    // a note to show: its call in the text, under the sheet that opens on it
+    val noteCall = remember(article, focus) {
+        if (focus?.part != 1) -1 else article.blocks.indexOfFirst { b -> b is Block.Paragraph && b.spans.any { it.note == focus.index + 1 } }
+    }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = when {
         focus?.part == 0 -> focus.index + 1
         figBlock >= 0 -> figBlock + 1
+        noteCall >= 0 -> noteCall + 1
         else -> 0
     })
     val placesByBlock = remember(places) { places.filter { it.part == 0 }.groupBy { it.index } }
@@ -175,7 +185,19 @@ fun ArticleScreen(
     fun show(i: Int) {
         val f = found.getOrNull(i) ?: return
         if (f.part == 0) goTo(LetterAt(f.index, f.start, f.end), mark = false)
-        else scope.launch { listState.animateScrollToItem(article.blocks.size + 1) }
+        else scope.launch {
+            // down to the note's line, a third down the screen (to the top of the notes, the match could be a screen
+            // or two further down)
+            val at = article.blocks.size + 1
+            if (listState.layoutInfo.visibleItemsInfo.none { it.index == at }) listState.scrollToItem(at)
+            withFrameNanos { }
+            val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == at }
+            val lay = noteLayouts[f.index]; val top = noteTops[f.index]
+            if (item != null && lay != null && top != null) {
+                val o = ("${f.index + 1}. ".length + f.start).coerceIn(0, lay.layoutInput.text.length)
+                listState.animateScrollBy(item.offset + top + lay.getLineTop(lay.getLineForOffset(o)) - listState.layoutInfo.viewportSize.height / 3f)
+            }
+        }
     }
     // a new word: the first match from where the reader is
     LaunchedEffect(found) {
@@ -264,7 +286,8 @@ fun ArticleScreen(
                         Text(
                             buildAnnotatedString { withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("${i + 1}. ") }; append(withFound(spansToText(n, colors.primary, onOpen, placesByNote[i].orEmpty(), onPlace, hl(1, i)) {}, foundIn[1 to i].orEmpty(), current, colors.primary, colors.onPrimary)) },
                             style = Reading.copy(fontSize = 16.sp, lineHeight = 22.sp, textAlign = TextAlign.Start),
-                            modifier = Modifier.padding(vertical = 3.dp),
+                            onTextLayout = { noteLayouts[i] = it },
+                            modifier = Modifier.padding(vertical = 3.dp).onPlaced { noteTops[i] = it.positionInParent().y + with(density) { 16.dp.toPx() } },
                         )
                     }
                 }
