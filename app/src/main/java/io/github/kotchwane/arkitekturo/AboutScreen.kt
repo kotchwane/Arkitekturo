@@ -154,7 +154,9 @@ fun AboutScreen(onBack: () -> Unit) {
                     )
                 }
             }
-            item(key = "night") { NightChoice() }
+            item(key = "theme") { ThemeChoice() }
+            // how the drawings look in the dark: not asked when the app is always light
+            if (Appearance.theme != 1) item(key = "night") { NightChoice() }
             CREDITS.forEach { c ->
                 item(key = c.title) {
                     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
@@ -190,13 +192,33 @@ fun AboutScreen(onBack: () -> Unit) {
 }
 
 /** The dark theme's drawings: as printed, or à la craie. */
+/** Light or dark: as the phone (the default), or always one of them. */
+@Composable
+private fun ThemeChoice() {
+    val context = LocalContext.current
+    Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
+        Text("Thème", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
+        listOf(0 to "Comme le téléphone", 1 to "Clair", 2 to "Sombre").forEach { (t, label) ->
+            Row(
+                Modifier.fillMaxWidth().padding(top = 2.dp).clip(RoundedCornerShape(6.dp))
+                    .selectable(selected = Appearance.theme == t, role = Role.RadioButton) { Appearance.setTheme(context, t) }
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = Appearance.theme == t, onClick = null, modifier = Modifier.padding(end = 12.dp))
+                Text(label, fontFamily = Garamond, fontWeight = FontWeight.Medium, fontSize = 18.sp)
+            }
+        }
+    }
+}
+
 @Composable
 private fun NightChoice() {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
         Text("En mode sombre", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 21.sp)
-        Text("Quand le téléphone est en mode sombre, afficher les dessins :", fontFamily = Garamond, fontSize = 17.sp, lineHeight = 24.sp,
+        Text("En mode sombre, afficher les dessins :", fontFamily = Garamond, fontSize = 17.sp, lineHeight = 24.sp,
             modifier = Modifier.padding(top = 6.dp))
         listOf(
             Triple(false, "Sur papier", "Tels qu’ils ont été gravés et imprimés, sur un papier atténué."),
