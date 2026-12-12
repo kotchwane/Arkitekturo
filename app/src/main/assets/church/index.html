@@ -192,6 +192,12 @@ figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 8
 <script>
 if (/[?&]app\b/.test(location.search)) document.documentElement.classList.add("app");   // APP BRIDGE
 /* ---------- Parts and their articles (from pipeline/parts.tsv; titles exactly as in the Dictionnaire) ---------- */
+// The theme the app chose ("?theme=dark|light"; without it, the phone's), and its changes while the page is open.
+const askedTheme = new URLSearchParams(location.search).get("theme");
+if (askedTheme === "dark" || askedTheme === "light") document.documentElement.dataset.theme = askedTheme;
+let onTheme = () => {};
+window.setTheme = t => { document.documentElement.dataset.theme = t; onTheme(); };
+
 const ARTICLES = {
   "Façade et portails": ["Façade","Portail","Porte","Porche","Narthex","Parvis","Tympan","Trumeau","Voussure","Archivoltes","Linteau","Jambage","Ébrasement","Vantail","Penture","Gâble","Pignon","Serrurerie"],
   "Nef et élévation": ["Nef","Travée","Bas-côté","Collatéral","Transsept","Arcade","Arcature","Triforium","Tribune","Galerie","Basilique"],
@@ -991,6 +997,7 @@ function init() {
   let darkGround = () => {};   // set once the ground is made
   const sky = () => { scene.background = new THREE.Color(isDark() ? "#0D0B09" : "#F6F0E3"); stage.style.background = isDark() ? "#0D0B09" : ""; darkGround(); };
   sky(); night.addEventListener?.("change", () => { sky(); render(); });
+  onTheme = () => { sky(); render(); };
   const camera = new THREE.PerspectiveCamera(34, 1, 1, 2000);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = !reduce; controls.dampingFactor = .09;

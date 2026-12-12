@@ -1,5 +1,6 @@
 package io.github.kotchwane.arkitekturo
 
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -53,13 +54,23 @@ private val darkPaper = Paper(paper = Color(0xFFDDD1B8), ink = Color(0xFF2A2018)
 private val chalkPaper = Paper(paper = Color(0xFF221C17), ink = Color(0xFFE6DAC2), accent = Color(0xFF8DB3E6), rule = Color(0xFF3A3129),
     mark = Color(0xFF8DB3E6), letterText = Color(0xFF8DB3E6), screen = Color(0xFF1A1613), onScreen = Color(0xFFECE2D0))
 
-/** How the drawings look in the dark theme: on dimmed paper (as printed, the default) or à la craie. Saved on the phone. */
+/** The theme ([theme]: 0 as the phone, 1 light, 2 dark), and how the drawings look in the dark theme: on dimmed
+ *  paper (as printed, the default) or à la craie. Saved on the phone. */
 object Appearance {
     var chalk by mutableStateOf(false)
         private set
+    var theme by mutableStateOf(0)
+        private set
     private fun prefs(context: Context) = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
-    fun load(context: Context) { chalk = prefs(context).getBoolean("chalk", false) }
+    fun load(context: Context) { chalk = prefs(context).getBoolean("chalk", false); theme = prefs(context).getInt("theme", 0) }
     fun setChalk(context: Context, on: Boolean) { chalk = on; prefs(context).edit().putBoolean("chalk", on).apply() }
+    fun setTheme(context: Context, t: Int) { theme = t; prefs(context).edit().putInt("theme", t).apply() }
+    /** Whether the app is dark, outside composition (the 3D page's first load): the choice, else the phone's. */
+    fun isDark(context: Context) = when (theme) {
+        1 -> false
+        2 -> true
+        else -> (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+    }
 }
 
 private val lightColors = lightColorScheme(
@@ -93,7 +104,17 @@ val Garamond = FontFamily(
 
 @Composable
 fun ArkitekturoTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+    val system = isSystemInDarkTheme()
+    val dark = when (Appearance.theme) { 1 -> false; 2 -> true; else -> system }
+    // the icons of the status and navigation bars, light on the dark theme (by default they follow the phone)
+    val activity = androidx.compose.ui.platform.LocalContext.current as? androidx.activity.ComponentActivity
+    androidx.compose.runtime.LaunchedEffect(dark) {
+        val t = android.graphics.Color.TRANSPARENT
+        activity?.enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.auto(t, t) { dark },
+            navigationBarStyle = androidx.activity.SystemBarStyle.auto(android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF), android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)) { dark },
+        )
+    }
     androidx.compose.runtime.CompositionLocalProvider(LocalPaper provides if (!dark) lightPaper else if (Appearance.chalk) chalkPaper else darkPaper) {
         val colors = if (dark) darkColors else lightColors
         MaterialTheme(colorScheme = colors) {

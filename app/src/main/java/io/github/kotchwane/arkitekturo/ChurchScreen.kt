@@ -8,6 +8,7 @@ import android.os.Looper
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,7 +59,7 @@ fun churchWebView(context: Context, onArticle: (String) -> Unit, onGone: () -> U
     }
     settings.allowFileAccess = false
     // the page's own background, until it is drawn: dark at night, so that it does not flash white
-    val night = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+    val night = Appearance.isDark(context)
     setBackgroundColor(android.graphics.Color.parseColor(if (night) "#1A1613" else "#F6F0E3"))
     val main = Handler(Looper.getMainLooper())
     // whether a part is chosen (its panel open): then the back button closes the panel (see ChurchView)
@@ -69,7 +70,7 @@ fun churchWebView(context: Context, onArticle: (String) -> Unit, onGone: () -> U
         @JavascriptInterface fun selected(on: Boolean) { main.post { chosen.value = on } }
     }, "Arkitekturo")
     // diag: frame rate, quality level and graphics chip under the model, while we tune it for phones
-    loadUrl("file:///android_asset/church/index.html?app")
+    loadUrl("file:///android_asset/church/index.html?app&theme=" + if (night) "dark" else "light")
 }
 
 /** The page under the home screen's bar ("En 3D"). The same WebView each time (kept by the caller), so the
@@ -82,6 +83,12 @@ fun ChurchView(webView: WebView, modifier: Modifier, hidden: Boolean = false) {
     androidx.activity.compose.BackHandler(enabled = !hidden && chosen?.value == true) {
         chosen?.value = false
         webView.evaluateJavascript("select(null)", null)
+    }
+    // The theme chosen in À propos, changed while the page is there (at its first load, it is in its address).
+    val dark = androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < .5f
+    androidx.compose.runtime.LaunchedEffect(webView, dark) {
+        webView.setBackgroundColor(android.graphics.Color.parseColor(if (dark) "#1A1613" else "#F6F0E3"))
+        webView.evaluateJavascript("window.setTheme && setTheme('${if (dark) "dark" else "light"}')", null)
     }
     // Its drawing and timers stop while another tab is shown.
     androidx.compose.runtime.DisposableEffect(webView) {
