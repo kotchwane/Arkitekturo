@@ -100,7 +100,7 @@ Clef.voute.Saint.Martin.des.Champs.png	Paris	Église Saint-Martin-des-Champs
 # Saint-Germain-des-Prés (15; Chapelle, 7) and Sainte-Geneviève (14): « l’abbé … fait également reconstruire son abbaye »
 Plan.abbaye.Saint.Germain.des.Pres.png	Paris	Église Saint-Germain-des-Prés
 Plan.chapelle.Vierge.Saint.Germain.des.Pres.png	Paris	Église Saint-Germain-des-Prés
-Plan.abbaye.Sainte.Genevieve.png	Paris	Église Sainte-Geneviève
+Plan.abbaye.Sainte.Genevieve.png	Paris	Abbaye Sainte-Geneviève
 # Chapiteau 48 bis « des chapelles absidales de Notre-Dame de Paris »; Arc-doubleau 40 « cathédrale de Paris (40) »
 Chapiteaux.XIIIe.siecle.2..png	Paris	Cathédrale Notre-Dame	48 bis
 Arcs.doubleaux.XIIe.siecle.2.png	Paris	Cathédrale Notre-Dame	40
@@ -167,3 +167,9 @@ Porte.Hotel.Jacques.Coeur.Bourges.png	Bourges	Hôtel de Jacques Cœur
 # Montréal (Yonne), « On voit encore dans la petite ville de Montréal (Yonne) quelques maisons » (Maison): the file names say Montreale
 Plan.maison.XIIe.siecle.Montreale.png	Montréal|Yonne	
 Maison.XIIIe.siecle.Montreale.png	Montréal|Yonne	
+# Vendôme (2026-12-20): the bell tower of the abbey church of the Trinité
+Clocher.Trinite.Vendome.2.png	Vendôme	Abbaye
+Clocher.Trinite.Vendome.3.png	Vendôme	Abbaye
+Clocher.Trinite.Vendome.4.png	Vendôme	Abbaye
+Clocher.Trinite.Vendome.5.png	Vendôme	Abbaye
+Clocher.Trinite.Vendome.png	Vendôme	Abbaye
