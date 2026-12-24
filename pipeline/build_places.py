@@ -531,33 +531,47 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
             bkey[kc] = bkey[kd] = keep
         print(f"{merged} cathedrals merged with their dedication")
 
-    # Hand-checked buildings (pipeline/building_names.tsv): "l’église de Vézelay" is the Madeleine.
+    # Hand-checked buildings (pipeline/building_names.tsv): "l’église de Vézelay" is the Madeleine. A row whose building
+    # only drawings make ("Église Saint-Benigne", from a file name) waits until the drawings are placed.
+    def building_names(rows, last):
+        left = []
+        for pname, old, new, to, kind in rows:
+            def place_id(spec):  # "Name" or "Name|Département"
+                name, _, dept = spec.partition("|")
+                ids = [pl["id"] for pl in places if pl["name"] == name and (not dept or pl.get("dept") == dept)]
+                if len(ids) != 1: sys.exit(f"building_names.tsv: {spec!r} is {len(ids)} places")
+                return ids[0]
+            pid = place_id(pname)
+            olds = [b for b in buildings if b["place"] == pid and b["name"] == old and "merged_into" not in b]
+            if not olds and not last: left.append((pname, old, new, to, kind)); continue
+            if len(olds) != 1: sys.exit(f"building_names.tsv: {old!r} in {pname!r} is {len(olds)} buildings")
+            target = place_id(to) if to else pid  # a fourth column: the building is in another town
+            into = [b for b in buildings if b["place"] == target and b["name"] == new and "merged_into" not in b
+                    and b is not olds[0]]  # the same name: a change of kind only (Bastille)
+            if into:
+                for m in mentions + figures:
+                    if m["building"] == olds[0]["id"]: m["building"] = into[0]["id"]; m["place"] = target
+                olds[0]["merged_into"] = into[0]["id"]
+            else:
+                olds[0]["name"] = new
+                # the kind goes with the new name: "Cathédrale Saint-Denis" renamed "Église abbatiale" is a church
+                w = new.split()[0].lower()
+                if w in KINDS: olds[0]["kind"] = KINDS[w]
+                if kind: olds[0]["kind"] = kind  # a fifth column: the kind, when the name doesn't say it (Bastille)
+                if target != pid:
+                    olds[0]["place"] = target
+                    for m in mentions + figures:
+                        if m["building"] == olds[0]["id"]: m["place"] = target
+        return left
+    rows = []
     for line in open(os.path.join(os.path.dirname(__file__), "building_names.tsv"), encoding="utf-8"):
         if not line.strip() or line.startswith("#"): continue
-        pname, old, new, *to = line.rstrip("\n").split("\t")
-        def place_id(spec):  # "Name" or "Name|Département"
-            name, _, dept = spec.partition("|")
-            ids = [pl["id"] for pl in places if pl["name"] == name and (not dept or pl.get("dept") == dept)]
-            if len(ids) != 1: sys.exit(f"building_names.tsv: {spec!r} is {len(ids)} places")
-            return ids[0]
-        pid = place_id(pname)
-        olds = [b for b in buildings if b["place"] == pid and b["name"] == old and "merged_into" not in b]
-        if len(olds) != 1: sys.exit(f"building_names.tsv: {old!r} in {pname!r} is {len(olds)} buildings")
-        target = place_id(to[0]) if to and to[0] else pid  # a fourth column: the building is in another town
-        into = [b for b in buildings if b["place"] == target and b["name"] == new and "merged_into" not in b]
-        if target != pid and not into: sys.exit(f"building_names.tsv: no {new!r} in {to[0]!r}")
-        if into:
-            for m in mentions:
-                if m["building"] == olds[0]["id"]: m["building"] = into[0]["id"]; m["place"] = target
-            olds[0]["merged_into"] = into[0]["id"]
-        else:
-            olds[0]["name"] = new
-            # the kind goes with the new name: "Cathédrale Saint-Denis" renamed "Église abbatiale" is a church
-            w = new.split()[0].lower()
-            if w in KINDS: olds[0]["kind"] = KINDS[w]
+        pname, old, new, *rest = line.rstrip("\n").split("\t") + ["", ""]
+        rows.append((pname, old, new, rest[0] or None, rest[1] or None))
+    figures = []
+    rows_left = building_names(rows, last=False)
 
     # ---- drawings ------------------------------------------------------------------------------
-    figures = []
     # File names end with the town ("Coupe.tour.Charlemagne.Pierrefonds.png"): the rightmost full name wins,
     # the building word nearest before it gives the kind, a Saint-X/Notre-Dame just before it the dedication.
     fold_names = {}  # "saint.denis" → the name looked for in the text ("Saint-Denis")
@@ -607,6 +621,11 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
                                    for w in m.group(1).split("."))
                     ded = ded.replace("Notre-Dame", "Notre-Dame")
                     if kind in (None, "chapelle") and "sainte.chapelle" in m.group(1): kind = "chapelle"
+                if ded:  # file names have no accents: "Saint.Etienne" is the town's Saint-Étienne when it has one
+                    same = [x for x in buildings if x["place"] == pid and x["dedication"] and "merged_into" not in x
+                            and fold(x["dedication"]) == fold(ded)]
+                    if len(same) == 1 and same[0]["dedication"] != ded:
+                        ded, kind = same[0]["dedication"], same[0]["kind"]
                 figures.append({"article": aid, "file": file, "n": b.get("n"), "place": pid,
                                 "building": building(pid, kind, ded), "how": "file"})
             elif b.get("n") and b["n"] in mentioned_figs:
@@ -630,8 +649,9 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
                     aid, n = where_fig[file]
                     figures.append({"article": aid, "file": file, "n": n, "place": p["pid"], "building": None, "how": "index"})
                     placed.add(file)
+    building_names(rows_left, last=True)  # the rows whose building only drawings make
     for f in figures:
-        if f["building"] is not None and "merged_into" in buildings[f["building"]]:
+        while f["building"] is not None and "merged_into" in buildings[f["building"]]:
             f["building"] = buildings[f["building"]]["merged_into"]
 
     # Hand-checked corrections (pipeline/figure_places.tsv): drawings his sentence places, that the file
