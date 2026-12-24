@@ -354,7 +354,12 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
     not_building_re = re.compile(r"\b(?:pont|chanoines?|chapitres?|cartulaires?|archidiacres?|doyens?|titres|recherches"
                                  r"|historiques?|fief|censive|seigneurie|terres?|biens)\b[^.;:()]*$", re.I)
     mentions = []
+    import mention_text
+    eglise = next((i for i, a in enumerate(arts) if a.get("title") == "Église"), None)
     for aid, where, idx, t in texts:
+        # the church catalogue of Église: "Arrond. d’Argentan." names the district, not the town
+        head = mention_text._head(arts[aid]["blocks"][idx].get("s", [])) if aid == eglise and where == "b" else None
+        district_end = head[2] if head and head[1] else 0
         found = []  # (start, end, place, building)
         for m in alias_re.finditer(t):
             pid, bname, bkind = aliases[m.group(1)]
@@ -399,6 +404,7 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
             found.append((m.start(), m.end(), pid, bid, figs, frm))
         for f in found:
             s, e, pid, bid = f[:4]
+            if s < district_end and bid is None: continue
             mt = {"article": aid, "where": where, "index": idx, "start": s, "end": e, "place": pid,
                   "building": bid, "figs": f[4] if len(f) > 4 else []}
             if len(f) > 5 and f[5] is not None: mt["from"] = f[5]
