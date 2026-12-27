@@ -124,13 +124,15 @@ internal fun NightChoice() {
     ).map { (chalk, label, detail) -> Option(tr(label), Appearance.chalk == chalk, tr(detail)) { Appearance.setChalk(context, chalk) } })
 }
 
-/** The language of the app's own words and of the articles: French or Esperanto (each named in its own language). */
+/** The language and the actual coverage of the bundled article translations. */
 @Composable
 internal fun LangChoice() {
     val context = LocalContext.current
     ChoiceGroup(tr("Langue"), listOf(
-        Option("Français", !Lang.eo) { Lang.setEo(context, false) },
-        Option("Esperanto", Lang.eo, tr("Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original.")) { Lang.setEo(context, true) },
+        Option("Français (original)", Lang.code == "fr", tr("Texte original intégral en français.")) { Lang.setLanguage(context, "fr") },
+        Option("Esperanto", Lang.code == "eo", tr("Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original.")) { Lang.setLanguage(context, "eo") },
+        Option("English", Lang.code == "en", tr("Interface traduite. Les 497 articles ont une courte description ; les traductions anglaises disponibles sur Wikisource sont liées pour 10 articles.")) { Lang.setLanguage(context, "en") },
+        Option("Русский", Lang.code == "ru", tr("Interface traduite. Les 497 articles ont une courte description et un lien vers l’original français.")) { Lang.setLanguage(context, "ru") },
     ))
 }
 

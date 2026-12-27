@@ -114,6 +114,7 @@ fun ArticleScreen(
     // His Latin and Old French quotes, translated (ours, not his): a "trad." mark after each, a tap shows it
     val eo = article.original != null
     val context = androidx.compose.ui.platform.LocalContext.current
+    val uri = androidx.compose.ui.platform.LocalUriHandler.current
     val quotes = remember(article.id) { Quotes.of(context, article.id) }
     val blockMarks = remember(article, quotes) {
         article.blocks.withIndex().mapNotNull { (i, b) -> (b as? Block.Paragraph)?.let { p -> QuoteMarks.of(p.spans, quotes.filter { !it.note && it.index == i }, eo)?.let { i to it } } }.toMap()
@@ -290,6 +291,21 @@ fun ArticleScreen(
                         Text(tr("Tome %s", roman(article.volume)), style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
                         if (figures.isNotEmpty()) TextButton(onClick = onGallery) {
                             Text(count(figures.size, "1 dessin", "%d dessins"))
+                        }
+                    }
+                    if (article.sourceUrl != null) {
+                        Text(tr("En bref"), style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
+                        Text(
+                            tr("Article original en français") + " ›", fontFamily = Garamond, fontSize = 17.sp, color = colors.primary,
+                            modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(4.dp))
+                                .clickable { runCatching { uri.openUri(article.sourceUrl) } }.padding(vertical = 4.dp),
+                        )
+                        article.translationUrl?.let { url ->
+                            Text(
+                                tr("Traduction anglaise sur Wikisource") + " ›", fontFamily = Garamond, fontSize = 17.sp, color = colors.primary,
+                                modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(4.dp))
+                                    .clickable { runCatching { uri.openUri(url) } }.padding(vertical = 4.dp),
+                            )
                         }
                     }
                 }

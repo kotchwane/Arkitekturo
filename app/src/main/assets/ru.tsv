@@ -1,0 +1,332 @@
+# Русский перевод собственных строк приложения: французский текст, табуляция, русский текст.
+À propos	О приложении
+Retour	Назад
+D’après le Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle d’Eugène Viollet-le-Duc (1854–1868).	По «Рассудительному словарю французской архитектуры XI–XVI веков» Эжена Виолле-ле-Дюка (1854–1868).
+Découvrir et comprendre l’architecture médiévale à travers le chef-d’œuvre de Viollet-le-Duc.	Изучайте средневековую архитектуру по главному труду Виолле-ле-Дюка.
+Arkitekturo est un logiciel libre, gratuit, sans publicité, sans traçage, que chacun est libre d’étudier et de modifier – sous licence GNU GPL v3.	Arkitekturo — свободное бесплатное приложение без рекламы и отслеживания. Его можно изучать и изменять на условиях лицензии GNU GPL v3.
+Masquer la licence	Скрыть лицензию
+Lire la licence ›	Читать лицензию ›
+Langue	Язык
+Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original.	Все статьи переведены на эсперанто; долгое нажатие на предложение показывает оригинал.
+Thème	Тема
+En mode sombre	В тёмном режиме
+En mode sombre, afficher les dessins :	Отображение рисунков в тёмном режиме:
+Réglages	Настройки
+Le nom	Название
+Les dessins, en sombre	Рисунки в тёмном режиме
+Arkitekturo veut dire « architecture » en espéranto, la langue internationale publiée en 1887 par L. L. Zamenhof : régulière, faite de racines qui se combinent, elle s’apprend vite et se parle dans le monde entier.	Arkitekturo означает «архитектура» на эсперанто — международном языке, опубликованном Л. Л. Заменгофом в 1887 году. Регулярная грамматика и сочетаемость корней облегчают его изучение; на нём говорят по всему миру.
+Le texte	Текст
+Les dessins	Рисунки
+Les lieux	Места
+L’église en 3D	Церковь в 3D
+La typographie	Шрифты
+Le code source	Исходный код
+Vie privée	Конфиденциальность
+Eugène Viollet-le-Duc, Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle, Paris, 1854–1868, dix volumes. Domaine public.	Эжен Виолле-ле-Дюк, «Рассудительный словарь французской архитектуры XI–XVI веков», Париж, 1854–1868, десять томов. Общественное достояние.
+Transcription de Wikisource, par ses contributeurs bénévoles, sous licence Creative Commons Attribution – Partage dans les mêmes conditions 4.0 (CC BY-SA 4.0). Le texte est repris tel quel et mis en forme pour l’écran : coupé en articles, ses renvois et les lettres de ses dessins rendus touchables. Les erreurs trouvées sont corrigées sur Wikisource, pas dans l’application.	Текст расшифрован добровольцами Викитеки на условиях Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0). Он воспроизведён и разбит на статьи для чтения с экрана; ссылки и буквы на рисунках сделаны интерактивными. Обнаруженные ошибки исправляются в Викитеке, а не в приложении.
+Les figures du Dictionnaire, gravées d’après ses dessins, sont dans le domaine public. Les fichiers viennent de Wikimedia Commons ; les numéros de figure, les signatures des graveurs et les notes ajoutées sur certaines copies en ont été effacés.	Гравюры словаря, выполненные по рисункам автора, принадлежат общественному достоянию. Файлы получены с Викисклада; номера рисунков, подписи гравёров и пометки на некоторых копиях удалены.
+Seules exceptions, les deux accolades du tableau des couleurs de l’article Vitrail : des images de Vieux têtard, sous licence Creative Commons Attribution – Partage dans les mêmes conditions 3.0 (CC BY-SA 3.0).	Исключение — две фигурные скобки в таблице цветов статьи «Витраж»: изображения Vieux têtard на условиях Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0).
+La liste des lieux vient de l’« Index communes » du Dictionnaire sur Wikisource. Les coordonnées et les dédicaces viennent de Wikidata (domaine public, CC0) ; quelques lieux ont été placés à la main.	Список мест взят из «Index communes» словаря в Викитеке. Координаты и посвящения зданий получены из Викиданных (CC0); расположение некоторых мест указано вручную.
+Modélisée pour l’application d’après sa cathédrale idéale (article Cathédrale, fig. 18) et ses dessins de Notre-Dame de Paris, de Senlis, d’Amiens et de Reims. Affichée avec three.js (© les auteurs de three.js, licence MIT).	Модель создана для приложения по идеальному собору автора (статья «Собор», рис. 18) и его рисункам Нотр-Дама в Париже, Санлиса, Амьена и Реймса. Отображение выполнено с помощью three.js (© авторы three.js, лицензия MIT).
+EB Garamond, de Georg Duffner et Octavio Pardo (© The EB Garamond Project Authors), sous licence SIL Open Font License 1.1.	EB Garamond, Георг Дуффнер и Октавио Пардо (© The EB Garamond Project Authors), лицензия SIL Open Font License 1.1.
+Arkitekturo est un logiciel libre, sous licence GNU GPL version 3 : chacun peut l’étudier, le modifier et le redistribuer sous la même licence.	Arkitekturo — свободное программное обеспечение по лицензии GNU GPL версии 3: его можно изучать, изменять и распространять на тех же условиях.
+L’application ne collecte rien et n’a pas accès à Internet. Si vous autorisez la position, elle sert seulement, sur le téléphone, à proposer les lieux proches : elle n’est ni enregistrée ni envoyée.	Приложение ничего не собирает и не имеет доступа к интернету. Разрешение на определение положения используется только на телефоне для поиска ближайших мест: данные не сохраняются и не отправляются.
+Le Dictionnaire sur Wikisource	Словарь в Викитеке
+La licence CC BY-SA 4.0	Лицензия CC BY-SA 4.0
+Les dessins sur Wikimedia Commons	Рисунки на Викискладе
+Wikidata	Викиданные
+Le code sur GitHub	Код на GitHub
+La licence GNU GPL v3	Лицензия GNU GPL v3
+Comme le téléphone	Как на телефоне
+Clair	Светлая
+Sombre	Тёмная
+Sur papier	На бумаге
+Tels qu’ils ont été gravés et imprimés, sur un papier atténué.	Как при гравировании и печати, на бумаге приглушённого тона.
+À la craie	Мелом
+Traits clairs sur fond sombre : plus reposant la nuit, mais ombres et lumières sont inversées.	Светлые линии на тёмном фоне: удобнее ночью, но тени и света инвертируются.
+Chercher dans l’article	Поиск в статье
+Tome %s	Том %s
+Articles cités	Упомянутые статьи
+Note %d. 	Примечание %d. 
+gravé par %s	гравёр: %s
+Fermer la recherche	Закрыть поиск
+Précédent	Предыдущий
+Suivant	Следующий
+Note %d	Примечание %d
+Près de la fig. %s	Рядом с рис. %s
+Début de l’article	Начало статьи
+Dessin à venir	Следующий рисунок
+Dans le texte	В тексте
+Accueil	Главная
+Où regarder	Где искать
+Articles	Статьи
+Lieux	Места
+En 3D	В 3D
+Chercher une ville, une église…	Найти город или церковь…
+Chercher dans les articles…	Поиск по статьям…
+Effacer	Очистить
+Aller à la lettre %s	Перейти к букве %s
+ pour « %s » →	 для «%s» →
+Aucun article	Статей нет
+Aucun lieu	Мест нет
+d’après Viollet-le-Duc	по Виолле-ле-Дюку
+Toucher le dessin	Коснитесь рисунка
+L’église, partie par partie	Церковь по частям
+Toucher un point du dessin pour voir cette partie de l’église.	Коснитесь точки на рисунке, чтобы увидеть эту часть церкви.
+Voir	Смотреть
+Et aussi	Также
+%d noms	Названий: %d
+Toucher un point du dessin pour en voir le nom, puis lire ce qu’en dit Viollet-le-Duc.	Коснитесь точки на рисунке, чтобы увидеть название и прочитать описание Виолле-ле-Дюка.
+Lire	Читать
+Lire « %s »	Читать «%s»
+Toucher un point du dessin pour voir cette partie de l’église et ce qu’il en dit.	Коснитесь точки на рисунке, чтобы увидеть эту часть церкви и её описание.
+Le dessin	Рисунок
+, en %s	, в %s
+Dessin entier	Весь рисунок
+Fermer	Закрыть
+Cette lettre n’est pas encore placée sur le dessin.	Эта буква ещё не размещена на рисунке.
+Pincer pour agrandir ; toucher une lettre pour la retrouver dans le texte.	Щипок — масштабирование; коснитесь буквы, чтобы найти её в тексте.
+Pincer pour agrandir.	Масштабируйте щипком.
+Autour de moi	Рядом со мной
+Sans l’accès à la position, chercher le lieu par son nom.	Без доступа к геопозиции ищите место по названию.
+Position introuvable pour le moment (localisation désactivée ?).	Не удалось определить положение (возможно, геолокация отключена).
+La position sert seulement à trier les lieux par distance ; elle ne quitte pas le téléphone.	Геопозиция нужна только для сортировки мест по расстоянию и не покидает телефон.
+Recherche de la position…	Определение положения…
+Aussi écrit : 	Другие написания: 
+Tout %s	Весь раздел «%s»
+Lire les %d autres passages	Читать ещё %d отрывков
+Pour comprendre	Для понимания
+Les articles qui en parlent le plus	Статьи с наибольшим числом упоминаний
+Aux alentours	Поблизости
+Les lieux qu’il nomme, par distance	Упомянутые места по расстоянию
+1 passage	1 отрывок
+%d passages	Отрывков: %d
+1 article	1 статья
+%d articles	Статей: %d
+1 dessin	1 рисунок
+%d dessins	Рисунков: %d
+1 lieu	1 место
+%d lieux	Мест: %d
+1 mention	1 упоминание
+%d mentions	Упоминаний: %d
+Note. 	Примечание. 
+Autres articles	Другие статьи
+La vue en 3D n’a pas pu se charger (pas de connexion ?).	Не удалось загрузить 3D-вид (нет соединения?).
+La vue en 3D n’a pas pu s’ouvrir sur cet appareil.	Не удалось открыть 3D-вид на этом устройстве.
+Faire glisser pour regarder autour, toucher le sol pour y aller, toucher un point bleu pour lire son nom.	Проведите пальцем для обзора, коснитесь пола для перемещения, коснитесь синей точки для названия.
+Faire glisser pour tourner, pincer pour zoomer, toucher un point bleu pour lire son nom.	Проведите пальцем для поворота, используйте щипок для масштаба, коснитесь синей точки для названия.
+Couper	Разрез
+Sortir	Выйти
+Parties	Части
+Recentrer	Центрировать
+Entrer	Войти
+Noms	Названия
+Chargement de la vue en 3D…	Загрузка 3D-вида…
+Cathédrale en trois dimensions	Трёхмерный собор
+Partie choisie	Выбранная часть
+Entrée	Вход
+Croisée	Средокрестие
+Demi-élévation de la façade et demi-coupe sur la nef	Полуфасад и полуразрез по нефу
+Texte original	Оригинальный текст
+Traduction du latin — ajoutée, absente de l’original	Перевод с латыни — добавлен, отсутствует в оригинале
+Traduction de l’ancien français — ajoutée, absente de l’original	Перевод со старофранцузского — добавлен, отсутствует в оригинале
+Note du traducteur	Примечание переводчика
+Note du traducteur — ajoutée, absente de l’original	Примечание переводчика — добавлено, отсутствует в оригинале
+Police des articles	Шрифт статей
+D’après les caractères de Claude Garamond (XVIᵉ siècle) : celle par défaut.	На основе шрифтов Клода Гарамона (XVI век); используется по умолчанию.
+Dessinée pour la lecture sur écran : plus grande, plus nette.	Создан для чтения с экрана: крупнее и чётче.
+Sans empattements, sobre et moderne.	Без засечек, строгий и современный.
+Pour les articles, au choix : Literata (© The Literata Project Authors) et Source Sans 3 (© Adobe), sous la même licence.	Для статей доступны Literata (© The Literata Project Authors) и Source Sans 3 (© Adobe) на условиях той же лицензии.
+Catalogue des églises	Каталог церквей
+Ouvrages qu’il cite	Цитируемые труды
+Les livres auxquels il renvoie	Книги, на которые он ссылается
+En bref	Кратко
+D’après Wikipédia (CC BY-SA)	По Википедии (CC BY-SA)
+Lire l’article	Читать статью (на французском)
+« %s » est le sujet d’un article du Dictionnaire de Viollet-le-Duc consacré à l’architecture française du XI^e au XVI^e siècle. Le texte intégral est disponible en français par le lien vers la source.	Статья Виолле-ле-Дюка посвящена предмету «%s» во французской архитектуре XI–XVI веков. Полный текст доступен на французском языке по ссылке на источник.
+Article original en français	Оригинал статьи на французском
+Traduction anglaise sur Wikisource	Английский перевод в Викитеке
+Interface traduite. Les 497 articles ont une courte description ; les traductions anglaises disponibles sur Wikisource sont liées pour 10 articles.	Интерфейс переведён. Все 497 статей имеют краткие описания; для 10 есть ссылки на готовые английские переводы в Викитеке.
+Texte original intégral en français.	Полный оригинальный текст на французском языке.
+Anges	Ангелы
+Animal	Животное
+Aqueduc à claire-voie	Открытый акведук
+Arc ogive	Стрельчатая арка
+Arc-boutant inférieur	Нижний аркбутан
+Arc-doubleau	Поперечная арка
+Arcades jumelles	Парные аркады
+Arcature ajourée	Ажурная аркатура
+Arcature externe	Наружная аркатура
+Archivolte	Архивольт
+Arcs-boutants	Аркбутаны
+Arcs-boutants et contreforts	Аркбутаны и контрфорсы
+Autels et mobilier	Алтари и церковная утварь
+Baie d’entrée	Входной проём
+Balustrades	Балюстрады
+Bas-côtés	Боковые нефы
+Berceau ogival	Стрельчатый цилиндрический свод
+Chapelles	Капеллы
+Chapiteaux	Капители
+Charpente et toiture	Стропильная конструкция и крыша
+Chœur et abside	Хор и апсида
+Clocher de la croisée	Башня над средокрестием
+Clochers et flèches	Колокольни и шпили
+Cloître et bâtiments	Клуатр и постройки
+Clôture du chœur	Ограда хора
+Colonne engagée	Полуколонна
+Colonne monolithe	Монолитная колонна
+Colonnettes	Колоннетты
+Comble du bas-côté	Крыша бокового нефа
+Contrefort	Контрфорс
+Contreforts	Контрфорсы
+Courbe	Кривая связь
+Crochets	Крюки
+Crêtes	Гребни
+Damnés	Осуждённые
+David	Давид
+Entrait retroussé	Поднятая затяжка
+Façade et portails	Фасад и порталы
+Fenêtre de la tribune	Окно верхней галереи
+Fenêtre du bas-côté	Окно бокового нефа
+Fenêtre haute	Верхнее окно
+Fenêtres	Окна
+Fenêtres et roses	Окна и розы
+Feuillages	Лиственный орнамент
+Flèches	Шпили
+Fonts baptismaux	Крещальная купель
+Galerie des rois	Галерея королей
+Galerie, en coupe	Галерея в разрезе
+Gargouilles	Горгульи
+Gâbles	Щипцы
+Isaïe	Исаия
+Jérémie	Иеремия
+La Vierge	Дева Мария
+La Vierge en majesté	Дева Мария в величии
+La base d’une colonne et sa griffe	База колонны и её коготь
+La façade	Фасад
+La flèche	Шпиль
+La galerie des rois	Галерея королей
+La naissance des arcs d’une voûte	Пяты арок свода
+La nef	Неф
+La nef : l’extérieur	Неф: внешний вид
+La nef : l’intérieur	Неф: интерьер
+La nef d’une église de village, à charpente apparente	Неф сельской церкви с открытой стропильной конструкцией
+La nef en coupe	Неф в разрезе
+La reine de Saba	Царица Савская
+La rose du croisillon nord	Роза северного рукава трансепта
+La rose du croisillon sud	Роза южного рукава трансепта
+La rose d’un transept	Роза трансепта
+La toiture	Крыша
+Lapidation de saint Étienne	Побиение камнями святого Стефана
+Le Christ	Христос
+Le Christ juge	Христос Судия
+Le beffroi	Беффруа
+Le chapiteau d’un gros pilier	Капитель массивного столба
+Le chœur et le chevet	Хор и восточная часть храма
+Le chœur et l’abside	Хор и апсида
+Le clocher de la croisée	Башня над средокрестием
+Le croisillon nord	Северный рукав трансепта
+Le croisillon sud	Южный рукав трансепта
+Le plan d’une église de moyenne grandeur au Xe siècle	План средней по размеру церкви X века
+Le transept	Трансепт
+Les arcs-boutants	Аркбутаны
+Les arcs-boutants du chœur	Аркбутаны хора
+Les bas-côtés	Боковые нефы
+Les chapelles	Капеллы
+Les flèches	Шпили
+Les murs de la nef	Стены нефа
+Les portails	Порталы
+Les tours	Башни
+Les voûtes au début du XIIIe siècle, en coupe	Своды начала XIII века в разрезе
+L’intérieur	Интерьер
+L’ossature d’une voûte en arcs d’ogive	Каркас крестового ребристого свода
+L’édifice entier	Здание целиком
+L’étage de la rose	Ярус розы
+Maîtresse clef	Главный замковый камень
+Mort de la Vierge	Успение Богородицы
+Moïse	Моисей
+Mur de clôture des chapelles	Стена, ограждающая капеллы
+Murs et corniches	Стены и карнизы
+Nef et élévation	Неф и фасадный чертёж
+Pile du transsept	Столб трансепта
+Pile intermédiaire	Промежуточный столб
+Pile, en plan	Столб в плане
+Piliers	Столбы
+Piliers et chapiteaux	Столбы и капители
+Pinacles	Пинакли
+Plinthe carrée	Квадратный плинт
+Portails	Порталы
+Prophètes et rois	Пророки и цари
+Pyramide à jour	Ажурная пирамида
+Rayons	Радиальные элементы
+Redents	Зубцы
+Roses	Розы
+Résurrection des morts	Воскресение мёртвых
+Saint André	Святой Андрей
+Saint Barthélemy	Святой Варфоломей
+Saint Denis	Святой Дионисий
+Saint Jacques	Святой Иаков
+Saint Jean	Святой Иоанн
+Saint Jean-Baptiste	Святой Иоанн Креститель
+Saint Laurent	Святой Лаврентий
+Saint Marcel	Святой Маркелл
+Saint Martin	Святой Мартин
+Saint Michel	Святой Михаил
+Saint Nicolas	Святой Николай
+Saint Paul	Святой Павел
+Saint Philippe	Святой Филипп
+Saint Pierre	Святой Пётр
+Saint Thomas	Святой Фома
+Saint Vincent	Святой Винсент
+Saint Étienne	Святой Стефан
+Sainte Agnès	Святая Агнесса
+Sainte Barbe	Святая Варвара
+Sainte Catherine	Святая Екатерина
+Sainte Geneviève	Святая Женевьева
+Sainte Marguerite	Святая Маргарита
+Salomon	Соломон
+Sculpture et images	Скульптура и изображения
+Seconde volée	Второй марш
+Siège de l’évêque	Епископское седалище
+Sommiers	Сомье
+Stalles	Хоровые сиденья
+Statue	Статуя
+Statue de roi	Статуя короля
+Statues	Статуи
+Toitures	Крыши
+Tore inférieur	Нижний валик
+Tore supérieur	Верхний валик
+Tourelle de l’escalier	Лестничная башенка
+Tours	Башни
+Transept	Трансепт
+Tympans	Тимпаны
+Un chœur, en coupe sur sa longueur	Хор в продольном разрезе
+Un clocher	Колокольня
+Un clocher central du début du XIIe siècle	Центральная колокольня начала XII века
+Un pinacle, sur les chapelles de la nef	Пинакль над капеллами нефа
+Un porche de bois du XVIe siècle	Деревянная паперть XVI века
+Un porche surmonté d’une tour, en coupe	Паперть с башней над ней в разрезе
+Un portail	Портал
+Une abside du Midi, sans bas-côtés	Апсида на юге Франции без боковых нефов
+Une chapelle absidale : l’extérieur	Апсидальная капелла: внешний вид
+Une chapelle absidale : l’intérieur	Апсидальная капелла: интерьер
+Une charpente apparente	Открытая стропильная конструкция
+Une fenêtre de chapelle, vue de l’intérieur	Окно капеллы, вид изнутри
+Une nef du début du XIIe siècle, vers l’entrée	Неф начала XII века, вид ко входу
+Une nef voûtée en berceau ogival	Неф со стрельчатым цилиндрическим сводом
+Une travée de nef, vue de l’intérieur	Пролёт нефа, вид изнутри
+Une église	Церковь
+Une église de la fin du XIIe siècle, en coupe	Церковь конца XII века в разрезе
+Verrière	Витражное окно
+Vertus et vices	Добродетели и пороки
+Voussures	Архивольты
+Voûte d’arête	Крестовый свод
+Voûtes	Своды
+Écoinçon ajouré	Ажурный заполнитель между арками
+Écoinçon aveugle	Глухой заполнитель между арками
+Élus	Избранные
+Étage du beffroi	Ярус беффруа
+Les traductions anglaises	Английские переводы
+Les termes anglais et dix résumés s’appuient sur la traduction collaborative de l’English Wikisource (CC BY-SA 4.0).	Английская терминология и десять кратких описаний основаны на коллективном переводе английской Викитеки (CC BY-SA 4.0).
+La traduction anglaise sur Wikisource	Английский перевод в Викитеке
+Interface traduite. Les 497 articles ont une courte description et un lien vers l’original français.	Интерфейс переведён. Для всех 497 статей есть краткие описания и ссылки на французский оригинал.

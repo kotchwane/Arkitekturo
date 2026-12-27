@@ -26,7 +26,7 @@ build/places.json: pipeline/extras.tsv pipeline/figure_numbers.tsv build/diction
 	$(PY) pipeline/build_places.py build/dictionnaire.json build/index-communes.json pipeline/place_aliases.tsv \
 	    $(if $(wildcard data/raw/wikidata-places.json),data/raw/wikidata-places.json,-) $@
 
-build/dictionnaire.db: build/dictionnaire.json pipeline/figure_numbers.tsv build/places.json pipeline/build_db.py pipeline/parts.tsv pipeline/labels.tsv pipeline/labelled.tsv pipeline/parts_map.tsv pipeline/captions.py pipeline/letters.tsv pipeline/letters.py
+build/dictionnaire.db: build/dictionnaire.json pipeline/figure_numbers.tsv build/places.json pipeline/build_db.py pipeline/parts.tsv pipeline/labels.tsv pipeline/labelled.tsv pipeline/parts_map.tsv pipeline/captions.py pipeline/letters.tsv pipeline/letters.py pipeline/mention_text.py pipeline/notices.tsv
 	$(PY) pipeline/build_db.py $< data/raw/figures/figures-info.json build/places.json $@
 	$(PY) pipeline/check_db.py $@
 

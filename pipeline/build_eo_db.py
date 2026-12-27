@@ -15,17 +15,19 @@ Tables
   place_captions(place, figure, caption) the same for a drawing of a place, where its caption differs from captions
   intros(article, text)                  the Esperanto opening of each article: the Esperanto of his (dictionnaire
                                          intros), else cut from the Esperanto as captions.intro cuts his
-  mentions(id, snippet, hs, he, start, end)
+  mentions(id, snippet, hs, he, start, end, ctx, cat, cnote)
                                          id: dictionnaire mentions.id; the Esperanto sentence of the mention, the
                                          place at [hs, he) (hs = he = 0 when it is not found in the Esperanto);
-                                         start, end: the place in the Esperanto paragraph or note (else the sentence)
+                                         start, end: the place in the Esperanto paragraph or note (else the sentence);
+                                         ctx, cat, cnote: as in dictionnaire.db, in Esperanto (mention_text)
+  notices(building, text)                the Esperanto summary of a building (pipeline/notices.tsv)
   search (FTS4, unicode61)               docid: article id; title and body in Esperanto (accents ignored: ĉ = c)
 """
 import glob, json, os, re, sqlite3, sys, unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from captions import calls, text_of, INTRO, WIDTH
-from build_db import sentence
+import mention_text as mt
 import eo_article
 
 DB = "app/src/main/assets/dictionnaire.db"
@@ -229,8 +231,9 @@ def eo_mention(p, start, end, fr_name, tag):
     if not hit and fr_name.strip():
         k = p.eo.find(fr_name, es, ee)
         if k >= 0: hit = (k, k + len(fr_name))
-    if hit: return (*sentence(p.eo, *hit), *hit)
-    t = cut(p.eo[es:ee], 0, 220)
+    if hit: return (*mt.snippet(p.eo_spans, *hit), *hit)
+    plain, pos, _ = mt.plain(p.eo_spans)                                # note calls taken out
+    t = cut(plain[mt.to_plain(pos, es):mt.to_plain(pos, ee)], 0, 220)
     return t, 0, 0, es, ee
 
 
@@ -244,13 +247,14 @@ def main(out="app/src/main/assets/eo.db"):
         CREATE TABLE captions(figure INTEGER PRIMARY KEY, caption TEXT);
         CREATE TABLE place_captions(place INTEGER, figure INTEGER, caption TEXT, PRIMARY KEY(place, figure)) WITHOUT ROWID;
         CREATE TABLE intros(article INTEGER PRIMARY KEY, text TEXT);
-        CREATE TABLE mentions(id INTEGER PRIMARY KEY, snippet TEXT, hs INTEGER, he INTEGER, start INTEGER, "end" INTEGER);
+        CREATE TABLE mentions(id INTEGER PRIMARY KEY, snippet TEXT, hs INTEGER, he INTEGER, start INTEGER, "end" INTEGER,
+                              ctx TEXT, cat TEXT, cnote TEXT);
         CREATE VIRTUAL TABLE search USING fts4(title, body, content="", tokenize=unicode61);
     """)
     caps = dict(src.execute("SELECT figure, caption FROM captions"))
     pcaps = src.execute("SELECT place, figure, article, caption, cblock FROM place_figures WHERE caption IS NOT NULL").fetchall()
     mentions = {}
-    for row in src.execute('SELECT id, article, part, idx, start, "end" FROM mentions'):
+    for row in src.execute('SELECT id, article, part, idx, start, "end", ctx IS NOT NULL, cat IS NOT NULL, cnum FROM mentions'):
         mentions.setdefault(row[1], []).append(row)
     stats = dict(articles=0, lost=0, captions=0, captions_missed=0, pcaptions=0, mentions=0, mentions_lit=0, mentions_missed=0, intros=0)
     eo_parts = {}
@@ -289,7 +293,15 @@ def main(out="app/src/main/assets/eo.db"):
                 e = eo_caption(parts, blocks, c[b["n"]][0], caps[fi], fi)
                 if e: db.execute("INSERT OR IGNORE INTO captions VALUES (?,?)", (fi, e)); stats["captions"] += 1
                 else: stats["captions_missed"] += 1; print("MISSED", aid, fr_title[aid], b["n"], fi, caps[fi][:200], sep="\t", file=sys.stderr)
-        for m_id, _, part, idx, s, e in mentions.get(aid, []):
+        # the church catalogue's labels and the paragraph that calls each note, in Esperanto
+        labels, dept, call_block = {}, None, {}
+        for i, b in enumerate(d["blocks"]):
+            if blocks[i].get("t") == "p" and b.get("s"):
+                lab = mt.catalogue_label(b["s"], dept)
+                if lab: dept = lab[0]; labels[i] = lab
+            for sp in b.get("s", []):
+                if "n" in sp: call_block.setdefault(int(sp["n"]), i)
+        for m_id, _, part, idx, s, e, has_ctx, has_cat, cnum in mentions.get(aid, []):
             p = parts.get(("p" if part == 0 else "n", idx))
             if not p: stats["mentions_missed"] += 1; continue
             # the place's tag in his text ("P#Paris"), if the name is in such a span
@@ -299,7 +311,23 @@ def main(out="app/src/main/assets/eo.db"):
                 pos += len(sp.get("x", ""))
             r = eo_mention(p, s, e, p.fr[s:e], tag)
             if not r: stats["mentions_missed"] += 1; continue
-            db.execute("INSERT INTO mentions VALUES (?,?,?,?,?,?)", (m_id, *r)); stats["mentions"] += 1
+            ctx = cat = cnote = None
+            if part == 1 and has_ctx:
+                cb = call_block.get(idx + 1)
+                if cb is not None and cb in labels:
+                    cat = mt.catalogue_cat(labels[cb]); ctx = mt.catalogue_item_of_call(d["blocks"][cb]["s"], idx + 1)
+                elif cb is not None:
+                    ctx = mt.calling_sentence(d["blocks"][cb]["s"], idx + 1)
+            elif part == 0 and has_cat and idx in labels:
+                cat = mt.catalogue_cat(labels[idx])
+                if r[2] > r[1]:
+                    item, hs, he, _ = mt.catalogue_item(d["blocks"][idx]["s"], r[3], r[4])
+                    r = (item, hs, he, r[3], r[4])
+                if cnum and cnum <= len(d["notes"]):
+                    cnote = "".join(x.get("x", "") for x in d["notes"][cnum - 1]).strip()
+            if has_ctx and not ctx: stats["ctx_missed"] = stats.get("ctx_missed", 0) + 1
+            if has_cat and not cat: stats["cat_missed"] = stats.get("cat_missed", 0) + 1
+            db.execute("INSERT INTO mentions VALUES (?,?,?,?,?,?,?,?,?)", (m_id, *r, ctx, cat, cnote)); stats["mentions"] += 1
             if r[2] > r[1]: stats["mentions_lit"] += 1
     known = dict(db.execute("SELECT figure, caption FROM captions"))
     for place, fi, aid, cap, cb in pcaps:
@@ -308,6 +336,9 @@ def main(out="app/src/main/assets/eo.db"):
         blocks, parts = eo_parts[aid]
         e = eo_caption(parts, blocks, cb, cap, fi)
         if e: db.execute("INSERT OR IGNORE INTO place_captions VALUES (?,?,?)", (place, fi, e)); stats["pcaptions"] += 1
+    from build_db import notices
+    db.execute("CREATE TABLE notices(building INTEGER PRIMARY KEY, text TEXT)")
+    db.executemany("INSERT INTO notices VALUES (?,?)", [(b, eo) for b, _, _, eo, _ in notices(src) if eo])
     db.execute("INSERT INTO search(search) VALUES ('optimize')")
     db.commit(); db.execute("VACUUM"); db.close()
     print(", ".join(f"{k} {v}" for k, v in stats.items()) + f"; {os.path.getsize(out) // 1024} KB")

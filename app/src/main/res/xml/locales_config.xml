@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's languages, offered in Android's "App languages" setting (13 and later); see Lang. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+  <locale android:name="fr"/>
+  <locale android:name="eo"/>
+  <locale android:name="en"/>
+  <locale android:name="ru"/>
+</locale-config>

@@ -13,6 +13,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -45,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -63,11 +68,15 @@ class VisitPart(val id: Int, val name: String, val figures: List<PlaceFigure>, v
 
 private const val OTHER_PART = -1
 
+/** "Pour comprendre" from this many passages on the page. */
+private const val UNDERSTAND_FROM = 20
+
 /** What he says of a place (or of one of its buildings), part by part of the church, in the order of a visit.
  *  Articles outside the parts come last, as "Autres articles". */
 fun visitParts(place: Place, building: Int?, parts: List<PartEntry>, partOf: Map<Int, Pair<Int, Int>>): List<VisitPart> {
     val figs = if (building == null) place.figures else place.figures.filter { it.building == building }
-    val ms = if (building == null) place.mentions else place.mentions.filter { it.building == building }
+    // book references are listed apart ("Ouvrages qu’il cite")
+    val ms = (if (building == null) place.mentions else place.mentions.filter { it.building == building }).filter { it.kind == 0 }
     fun partId(article: Int) = partOf[article]?.first ?: OTHER_PART
     fun rank(article: Int) = partOf[article]?.second ?: Int.MAX_VALUE
     val century = centuryOf(place, building)
@@ -99,6 +108,17 @@ private fun romanValue(s: String): Int {
 }
 
 private const val PASSAGES_SHOWN = 3
+
+/**
+ * The town's one main building, whose summary shows on the town's page: the building with a summary that has at least
+ * 40 % of the town's mentions and drawings, and three times as many as any other building (Pierrefonds: the château,
+ * Vézelay: the Madeleine; not Paris, Rouen or Troyes). [buildings]: id, mentions and drawings, has a summary.
+ */
+internal fun mainBuilding(total: Int, buildings: List<Triple<Int, Int, Boolean>>): Int? {
+    val top = buildings.maxByOrNull { it.second } ?: return null
+    if (!top.third || total <= 0 || top.second < 0.4 * total) return null
+    return top.first.takeIf { buildings.none { it !== top && it.second * 3 > top.second } }
+}
 
 /** A place, or one of its buildings, as a visitor reads it: his drawings first, part by part of the church,
  *  each with his sentence that calls it; then his passages; then the articles to read and the places nearby. */
@@ -154,6 +174,21 @@ fun PlaceScreen(
                 }
             }
             n++
+            // the whole town: the summary of its one main building, when it has one (Pierrefonds: its château)
+            val main = if (b == null) mainBuilding(place.entry.mentions + place.entry.figures,
+                place.buildings.map { Triple(it.id, it.mentions + it.figures, it.id in place.notices) })
+                ?.let { id -> place.buildings.first { it.id == id } } else null
+            val notice = (b ?: main)?.let { place.notices[it.id] }
+            // the drawing chosen for the building, above its summary (and not again in its part)
+            val hero = notice?.figure?.let { id -> place.figures.firstOrNull { it.figure.id == id && it.building == building } }
+            if (hero != null) {
+                item(key = "hero") { VisitFigure(hero, paper, onOpen = { onFigure(building, hero.figure.id) }, onText = { onText(hero.article, hero.figure.id) }) }
+                n++
+            }
+            if (notice != null) {
+                item(key = "notice") { NoticeCard(notice, heading = main?.name, onHeading = { building = main?.id }) }
+                n++
+            }
             if (place.buildings.isNotEmpty()) {
                 item(key = "buildings") {
                     // One row that scrolls sideways: Paris alone has some forty buildings.
@@ -188,7 +223,7 @@ fun PlaceScreen(
                 starts[s.id] = n
                 item(key = "p${s.id}") { PartHead(s) }
                 n++
-                val figs = s.figures
+                val figs = s.figures.filter { it.figure.id != hero?.figure?.id }
                 items(figs, key = { "f${s.id}-${it.figure.id}" }) { f ->
                     VisitFigure(f, paper, onOpen = { onFigure(building, f.figure.id) }, onText = { onText(f.article, f.figure.id) })
                 }
@@ -205,9 +240,27 @@ fun PlaceScreen(
                     n++
                 }
             }
+            // The books he refers to about it, each once, with the articles that cite it.
+            val books = (if (building == null) place.mentions else place.mentions.filter { it.building == building })
+                .filter { it.kind == 1 }.groupBy { bookTitle(it.snippet) }.entries.toList()
+            if (books.isNotEmpty()) {
+                item(key = "books") { BlockHead(tr("Ouvrages qu’il cite"), tr("Les livres auxquels il renvoie")) }
+                items(books, key = { "k${it.key}" }) { (text, list) ->
+                    HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = colors.outlineVariant)
+                    Column(Modifier.fillMaxWidth().clickable { onMention(list.first()) }.padding(horizontal = 20.dp, vertical = 10.dp)) {
+                        Text(buildAnnotatedString { appendWithCenturies(text) }, fontFamily = Garamond, fontSize = 18.sp, lineHeight = 24.sp)
+                        Text(list.map { it.articleTitle }.distinct().joinToString(", "), style = MaterialTheme.typography.labelLarge,
+                            color = colors.primary, modifier = Modifier.padding(top = 4.dp))
+                    }
+                }
+            }
             // The articles that say the most of it; each opens at its first passage on the place (its top said nothing
             // of it, the user, 2026-12-12).
-            val byArticle = sections.flatMap { it.mentions }.groupBy { it.article }.entries.sortedByDescending { it.value.size }.take(6)
+            // Only on a long page, where it is a short way in: on a short one it repeats the passages above (the user,
+            // 2026-12-18).
+            val passages = sections.flatMap { it.mentions }
+            val byArticle = if (passages.size < UNDERSTAND_FROM) emptyList()
+                else passages.groupBy { it.article }.entries.filter { it.value.size >= 2 }.sortedByDescending { it.value.size }.take(6)
             if (byArticle.isNotEmpty()) {
                 item(key = "understand") { BlockHead(tr("Pour comprendre"), tr("Les articles qui en parlent le plus")) }
                 items(byArticle, key = { "u${it.key}" }) { (a, list) ->
@@ -225,6 +278,38 @@ fun PlaceScreen(
                 items(place.near, key = { "n${it.id}" }) { p -> PlaceRow(p) { onPlace(p.id) } }
             }
             item(key = "end") { Box(Modifier.navigationBarsPadding()) }
+        }
+    }
+}
+
+/** The building in a few lines, before what he says of it. */
+@Composable
+private fun NoticeCard(notice: Notice, heading: String? = null, onHeading: () -> Unit = {}) {
+    val colors = MaterialTheme.colorScheme
+    val uri = LocalUriHandler.current
+    Column(
+        Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(8.dp))
+            .background(colors.surfaceVariant).border(1.dp, colors.outlineVariant, RoundedCornerShape(8.dp)).padding(16.dp),
+    ) {
+        Text(tr("En bref").uppercase(), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        // on the town's page: which building it is about; a tap shows that building
+        if (heading != null) Text(
+            "$heading ›", fontFamily = Garamond, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = colors.primary,
+            modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(4.dp)).clickable(onClick = onHeading).padding(vertical = 4.dp),
+        )
+        for (para in notice.text.split("\n")) Text(
+            buildAnnotatedString { appendWithCenturies(para) }, fontFamily = Garamond, fontSize = 18.sp, lineHeight = 24.sp,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        val wiki = notice.wiki
+        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("D’après Wikipédia (CC BY-SA)"), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            if (wiki != null) Text(
+                "  ·  " + tr("Lire l’article") + " ›", style = MaterialTheme.typography.labelMedium, color = colors.primary,
+                modifier = Modifier.clip(RoundedCornerShape(4.dp))
+                    .clickable { uri.openUri("https://fr.wikipedia.org/wiki/" + android.net.Uri.encode(wiki.replace(' ', '_'))) }
+                    .padding(vertical = 6.dp),
+            )
         }
     }
 }
@@ -286,22 +371,41 @@ fun VisitFigure(f: PlaceFigure, paper: Paper, onOpen: () -> Unit, onText: () -> 
     }
 }
 
-/** One of his passages, the name marked, with the article (and the index's century) under it. */
+/** One of his passages, the name marked, with the article (and the index's century) under it. A note comes after
+ *  his sentence that calls it; a line of the church catalogue of Église says where it is, and gives its note. */
 @Composable
 private fun Passage(m: Mention, century: String?, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val call = SpanStyle(baselineShift = BaselineShift.Superscript, fontSize = TextUnit(0.68f, TextUnitType.Em))
+    fun AnnotatedString.Builder.marked(s: String, hs: Int, he: Int) {
+        val a = hs.coerceIn(0, s.length); val e = he.coerceIn(a, s.length)
+        appendWithCenturies(s.substring(0, a))
+        withStyle(SpanStyle(color = colors.primary, fontWeight = FontWeight.SemiBold)) { append(s.substring(a, e)) }
+        appendWithCenturies(s.substring(e))
+    }
     HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = colors.outlineVariant)
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp)) {
-        Text(
-            buildAnnotatedString {
-                if (m.part == 1) withStyle(SpanStyle(color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold)) { append(tr("Note. ")) }
-                val s = m.snippet; val a = m.hs.coerceIn(0, s.length); val e = m.he.coerceIn(a, s.length)
-                appendWithCenturies(s.substring(0, a))
-                withStyle(SpanStyle(color = colors.primary, fontWeight = FontWeight.SemiBold)) { append(s.substring(a, e)) }
-                appendWithCenturies(s.substring(e))
-            },
-            fontFamily = Garamond, fontSize = 18.sp, lineHeight = 24.sp,
-        )
+        m.cat?.let {
+            Text(tr("Catalogue des églises") + " · " + it, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 4.dp))
+        }
+        val ctx = m.ctx
+        if (m.part == 1 && ctx != null) {
+            // his sentence that calls the note, then the note
+            Text(buildAnnotatedString { appendWithCenturies(ctx); withStyle(call) { append("${m.index + 1}") } },
+                fontFamily = Garamond, fontSize = 17.sp, lineHeight = 23.sp, color = colors.onSurfaceVariant)
+            NoteText(buildAnnotatedString { append("${m.index + 1}. "); marked(m.snippet, m.hs, m.he) })
+        } else {
+            Text(
+                buildAnnotatedString {
+                    if (m.part == 1) withStyle(SpanStyle(color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold)) { append(tr("Note. ")) }
+                    marked(m.snippet, m.hs, m.he)
+                    m.cnum?.let { withStyle(call) { append("$it") } }
+                },
+                fontFamily = Garamond, fontSize = 18.sp, lineHeight = 24.sp,
+            )
+            m.cnote?.let { n -> NoteText(buildAnnotatedString { append("${m.cnum}. "); appendWithCenturies(n) }) }
+        }
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(color = colors.primary, fontWeight = FontWeight.Medium)) { append(m.articleTitle) }
@@ -312,7 +416,24 @@ private fun Passage(m: Mention, century: String?, onClick: () -> Unit) {
     }
 }
 
-private val CENTURY = Regex("\\b([XVI]+)(e|er|(?=-a\\b))")
+private val SEE = Regex("^(?:Voy(?:ez|\\.)|Voir|Vidu|Vd\\.)\\s+(?:aussi\\s+|ankaŭ\\s+)?(?!,)")
+
+/** A book reference as a title: "Voy. L’Église Saint-Eustache à Paris, par Victor Calliat." without "Voy.". */
+fun bookTitle(s: String): String {
+    val t = s.trim('…', ' ', '(', ')').replace(SEE, "")
+    return t.replaceFirstChar { it.uppercase() }
+}
+
+/** A note under the sentence that calls it, set off by a rule on its left. */
+@Composable
+private fun NoteText(text: AnnotatedString) {
+    Row(Modifier.padding(top = 6.dp).height(IntrinsicSize.Min)) {
+        Box(Modifier.width(2.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant))
+        Text(text, fontFamily = Garamond, fontSize = 18.sp, lineHeight = 24.sp, modifier = Modifier.padding(start = 10.dp))
+    }
+}
+
+private val CENTURY = Regex("\\b([XVI]+)(e|er|(?=-a\\b))(?!\\p{L})")
 
 /** "XIIIe siècle" as in the articles: the numeral in small capitals, the "e" raised (in Esperanto, "XIII-a"). */
 fun AnnotatedString.Builder.appendWithCenturies(text: String) {

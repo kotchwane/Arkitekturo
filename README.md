@@ -11,7 +11,9 @@ churches, with the architect who studied and restored so many of them: Eugène V
 française du XIe au XVIe siècle* (1854–1868). In front of a portal, a vault or a capital, find what it is called, how
 it was built, when, and where else to see it, in his words and his drawings.
 
-The app is in French, like the *Dictionnaire*, and in Esperanto.
+The interface is in French, Esperanto, English and Russian. All articles are complete in French and Esperanto;
+English and Russian show translated titles and short descriptions with links to the French originals. Ten articles
+also link to ready English translations on Wikisource.
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="160" alt="Où regarder: his ideal cathedral, its parts to touch">
@@ -37,8 +39,10 @@ The app is in French, like the *Dictionnaire*, and in Esperanto.
 - **Articles** — the whole *Dictionnaire*: its 497 articles and 3,207 drawings, with the links between articles,
   full-text search, and the letters engraved on the drawings (A, B, b′…) linked both ways with the text that
   explains them.
-- **In Esperanto** — the app and all 497 articles translated, to choose in Réglages (settings); a long press on a
-  sentence shows the original. His Latin and Old French quotations are translated, in French as in Esperanto.
+- **Four languages** — the app and all 497 articles translated into Esperanto, to choose in Réglages (settings); a long
+  press on a sentence shows the original. English and Russian have complete interfaces and short descriptions of all
+  497 articles, with original-source links instead of unreviewed translations of long texts. His Latin and Old French
+  quotations are translated, in French as in Esperanto.
 - **En 3D** — a church after his ideal cathedral, to turn around and walk into: touching one of its parts opens
   its article.
 
@@ -83,5 +87,8 @@ make data            # database + drawings into app/src/main/assets
   by Vieux têtard on Wikimedia Commons, under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - Places: the "Index communes" of the *Dictionnaire* on Wikisource (CC BY-SA 4.0); coordinates and dedications
   from Wikidata (CC0).
+- English terminology and ten short descriptions: the collaborative
+  [English Wikisource translation](https://en.wikisource.org/wiki/Translation:Dictionary_of_French_Architecture_from_the_11th_to_16th_Century)
+  (CC BY-SA 4.0). Other English and Russian article descriptions are short editorial summaries linked to the French originals.
 - Font: EB Garamond (SIL Open Font License, `licenses/OFL-EBGaramond.txt`).
 - three.js r147 (MIT, `licenses/MIT-three.js.txt`), in `vendor/three-r147`, for the church in 3D.

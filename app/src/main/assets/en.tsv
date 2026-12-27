@@ -1,0 +1,332 @@
+# English translations of the app's own words. French source text, tab, English text.
+À propos	About
+Retour	Back
+D’après le Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle d’Eugène Viollet-le-Duc (1854–1868).	Based on Eugène Viollet-le-Duc’s Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle (1854–1868).
+Découvrir et comprendre l’architecture médiévale à travers le chef-d’œuvre de Viollet-le-Duc.	Discover and understand medieval architecture through Viollet-le-Duc’s masterpiece.
+Arkitekturo est un logiciel libre, gratuit, sans publicité, sans traçage, que chacun est libre d’étudier et de modifier – sous licence GNU GPL v3.	Arkitekturo is free, open-source software, with no advertising or tracking, which anyone may study and modify under the GNU GPL v3 licence.
+Masquer la licence	Hide the licence
+Lire la licence ›	Read the licence ›
+Langue	Language
+Les articles sont traduits en espéranto ; un appui long sur une phrase montre l’original.	All articles are translated into Esperanto; a long press on a sentence shows the original.
+Thème	Theme
+En mode sombre	In dark mode
+En mode sombre, afficher les dessins :	In dark mode, show the drawings:
+Réglages	Settings
+Le nom	The name
+Les dessins, en sombre	Drawings in dark mode
+Arkitekturo veut dire « architecture » en espéranto, la langue internationale publiée en 1887 par L. L. Zamenhof : régulière, faite de racines qui se combinent, elle s’apprend vite et se parle dans le monde entier.	Arkitekturo means “architecture” in Esperanto, the international language published by L. L. Zamenhof in 1887. Its regular structure and combinable roots make it quick to learn, and it is spoken around the world.
+Le texte	The text
+Les dessins	The drawings
+Les lieux	The places
+L’église en 3D	The church in 3D
+La typographie	Typography
+Le code source	Source code
+Vie privée	Privacy
+Eugène Viollet-le-Duc, Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle, Paris, 1854–1868, dix volumes. Domaine public.	Eugène Viollet-le-Duc, Dictionnaire raisonné de l’architecture française du XI^e au XVI^e siècle, Paris, 1854–1868, ten volumes. Public domain.
+Transcription de Wikisource, par ses contributeurs bénévoles, sous licence Creative Commons Attribution – Partage dans les mêmes conditions 4.0 (CC BY-SA 4.0). Le texte est repris tel quel et mis en forme pour l’écran : coupé en articles, ses renvois et les lettres de ses dessins rendus touchables. Les erreurs trouvées sont corrigées sur Wikisource, pas dans l’application.	Transcribed by Wikisource volunteers under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0). The text is reproduced and formatted for the screen, divided into articles, with tappable references and drawing letters. Corrections are made on Wikisource rather than in the app.
+Les figures du Dictionnaire, gravées d’après ses dessins, sont dans le domaine public. Les fichiers viennent de Wikimedia Commons ; les numéros de figure, les signatures des graveurs et les notes ajoutées sur certaines copies en ont été effacés.	The Dictionary’s figures, engraved from its drawings, are in the public domain. The files come from Wikimedia Commons; figure numbers, engravers’ signatures and notes added to some copies have been removed.
+Seules exceptions, les deux accolades du tableau des couleurs de l’article Vitrail : des images de Vieux têtard, sous licence Creative Commons Attribution – Partage dans les mêmes conditions 3.0 (CC BY-SA 3.0).	The only exceptions are the two braces in the colour table in the Vitrail article: images by Vieux têtard, under Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0).
+La liste des lieux vient de l’« Index communes » du Dictionnaire sur Wikisource. Les coordonnées et les dédicaces viennent de Wikidata (domaine public, CC0) ; quelques lieux ont été placés à la main.	The list of places comes from the Dictionary’s “Index communes” on Wikisource. Coordinates and dedications come from Wikidata (CC0); a few places were positioned manually.
+Modélisée pour l’application d’après sa cathédrale idéale (article Cathédrale, fig. 18) et ses dessins de Notre-Dame de Paris, de Senlis, d’Amiens et de Reims. Affichée avec three.js (© les auteurs de three.js, licence MIT).	Modelled for the app after his ideal cathedral (Cathédrale article, fig. 18) and his drawings of Notre-Dame de Paris, Senlis, Amiens and Reims. Displayed with three.js (© the three.js authors, MIT licence).
+EB Garamond, de Georg Duffner et Octavio Pardo (© The EB Garamond Project Authors), sous licence SIL Open Font License 1.1.	EB Garamond, by Georg Duffner and Octavio Pardo (© The EB Garamond Project Authors), under the SIL Open Font License 1.1.
+Arkitekturo est un logiciel libre, sous licence GNU GPL version 3 : chacun peut l’étudier, le modifier et le redistribuer sous la même licence.	Arkitekturo is free software under GNU GPL version 3: anyone may study, modify and redistribute it under the same licence.
+L’application ne collecte rien et n’a pas accès à Internet. Si vous autorisez la position, elle sert seulement, sur le téléphone, à proposer les lieux proches : elle n’est ni enregistrée ni envoyée.	The app collects nothing and has no Internet access. If you allow location access, it is used only on the phone to suggest nearby places; it is neither stored nor sent.
+Le Dictionnaire sur Wikisource	The Dictionary on Wikisource
+La licence CC BY-SA 4.0	The CC BY-SA 4.0 licence
+Les dessins sur Wikimedia Commons	The drawings on Wikimedia Commons
+Wikidata	Wikidata
+Le code sur GitHub	The code on GitHub
+La licence GNU GPL v3	The GNU GPL v3 licence
+Comme le téléphone	Match the phone
+Clair	Light
+Sombre	Dark
+Sur papier	On paper
+Tels qu’ils ont été gravés et imprimés, sur un papier atténué.	As they were engraved and printed, on softened paper.
+À la craie	Chalk style
+Traits clairs sur fond sombre : plus reposant la nuit, mais ombres et lumières sont inversées.	Light lines on a dark background: easier on the eyes at night, but shadows and highlights are reversed.
+Chercher dans l’article	Search in the article
+Tome %s	Volume %s
+Articles cités	Cited articles
+Note %d. 	Note %d. 
+gravé par %s	engraved by %s
+Fermer la recherche	Close search
+Précédent	Previous
+Suivant	Next
+Note %d	Note %d
+Près de la fig. %s	Near fig. %s
+Début de l’article	Beginning of the article
+Dessin à venir	Drawing to come
+Dans le texte	In the text
+Accueil	Home
+Où regarder	Where to look
+Articles	Articles
+Lieux	Places
+En 3D	In 3D
+Chercher une ville, une église…	Search for a town or church…
+Chercher dans les articles…	Search the articles…
+Effacer	Clear
+Aller à la lettre %s	Go to letter %s
+ pour « %s » →	 for “%s” →
+Aucun article	No articles
+Aucun lieu	No places
+d’après Viollet-le-Duc	after Viollet-le-Duc
+Toucher le dessin	Touch the drawing
+L’église, partie par partie	The church, part by part
+Toucher un point du dessin pour voir cette partie de l’église.	Touch a point on the drawing to see this part of the church.
+Voir	View
+Et aussi	Also
+%d noms	%d names
+Toucher un point du dessin pour en voir le nom, puis lire ce qu’en dit Viollet-le-Duc.	Touch a point on the drawing to see its name, then read what Viollet-le-Duc says about it.
+Lire	Read
+Lire « %s »	Read “%s”
+Toucher un point du dessin pour voir cette partie de l’église et ce qu’il en dit.	Touch a point on the drawing to see this part of the church and what he says about it.
+Le dessin	The drawing
+, en %s	, in %s
+Dessin entier	Whole drawing
+Fermer	Close
+Cette lettre n’est pas encore placée sur le dessin.	This letter has not yet been placed on the drawing.
+Pincer pour agrandir ; toucher une lettre pour la retrouver dans le texte.	Pinch to zoom; touch a letter to find it in the text.
+Pincer pour agrandir.	Pinch to zoom.
+Autour de moi	Near me
+Sans l’accès à la position, chercher le lieu par son nom.	Without location access, search for a place by name.
+Position introuvable pour le moment (localisation désactivée ?).	Location unavailable at the moment (is location disabled?).
+La position sert seulement à trier les lieux par distance ; elle ne quitte pas le téléphone.	Location is used only to sort places by distance; it never leaves the phone.
+Recherche de la position…	Finding your location…
+Aussi écrit : 	Also written: 
+Tout %s	All of %s
+Lire les %d autres passages	Read the %d other passages
+Pour comprendre	To understand
+Les articles qui en parlent le plus	The articles that discuss it most
+Aux alentours	Nearby
+Les lieux qu’il nomme, par distance	The places he mentions, by distance
+1 passage	1 passage
+%d passages	%d passages
+1 article	1 article
+%d articles	%d articles
+1 dessin	1 drawing
+%d dessins	%d drawings
+1 lieu	1 place
+%d lieux	%d places
+1 mention	1 mention
+%d mentions	%d mentions
+Note. 	Note. 
+Autres articles	Other articles
+La vue en 3D n’a pas pu se charger (pas de connexion ?).	The 3D view could not load (no connection?).
+La vue en 3D n’a pas pu s’ouvrir sur cet appareil.	The 3D view could not open on this device.
+Faire glisser pour regarder autour, toucher le sol pour y aller, toucher un point bleu pour lire son nom.	Drag to look around, touch the floor to go there, touch a blue point to read its name.
+Faire glisser pour tourner, pincer pour zoomer, toucher un point bleu pour lire son nom.	Drag to rotate, pinch to zoom, touch a blue point to read its name.
+Couper	Cut
+Sortir	Exit
+Parties	Parts
+Recentrer	Recentre
+Entrer	Enter
+Noms	Names
+Chargement de la vue en 3D…	Loading the 3D view…
+Cathédrale en trois dimensions	Three-dimensional cathedral
+Partie choisie	Selected part
+Entrée	Entrance
+Croisée	Crossing
+Demi-élévation de la façade et demi-coupe sur la nef	Half-elevation of the façade and half-section through the nave
+Texte original	Original text
+Traduction du latin — ajoutée, absente de l’original	Translation from Latin — added, not present in the original
+Traduction de l’ancien français — ajoutée, absente de l’original	Translation from Old French — added, not present in the original
+Note du traducteur	Translator’s note
+Note du traducteur — ajoutée, absente de l’original	Translator’s note — added, not present in the original
+Police des articles	Article font
+D’après les caractères de Claude Garamond (XVIᵉ siècle) : celle par défaut.	Based on Claude Garamond’s sixteenth-century typefaces; the default.
+Dessinée pour la lecture sur écran : plus grande, plus nette.	Designed for reading on screen: larger and clearer.
+Sans empattements, sobre et moderne.	Sans serif, sober and modern.
+Pour les articles, au choix : Literata (© The Literata Project Authors) et Source Sans 3 (© Adobe), sous la même licence.	For articles, choose Literata (© The Literata Project Authors) or Source Sans 3 (© Adobe), under the same licence.
+Catalogue des églises	Church catalogue
+Ouvrages qu’il cite	Works he cites
+Les livres auxquels il renvoie	The books to which he refers
+En bref	In brief
+D’après Wikipédia (CC BY-SA)	Based on Wikipedia (CC BY-SA)
+Lire l’article	Read the article (in French)
+« %s » est le sujet d’un article du Dictionnaire de Viollet-le-Duc consacré à l’architecture française du XI^e au XVI^e siècle. Le texte intégral est disponible en français par le lien vers la source.	“%s” is the subject of an article in Viollet-le-Duc’s dictionary of French architecture from the eleventh to the sixteenth century. The complete article is available in French through the source link.
+Article original en français	Original article in French
+Traduction anglaise sur Wikisource	English translation on Wikisource
+Interface traduite. Les 497 articles ont une courte description ; les traductions anglaises disponibles sur Wikisource sont liées pour 10 articles.	Interface translated. All 497 articles have short descriptions; ready English Wikisource translations are linked for 10 articles.
+Texte original intégral en français.	Complete original text in French.
+Anges	Angels
+Animal	Animal
+Aqueduc à claire-voie	Open-channel aqueduct
+Arc ogive	Pointed arch
+Arc-boutant inférieur	Lower flying buttress
+Arc-doubleau	Transverse arch
+Arcades jumelles	Twin arcades
+Arcature ajourée	Open blind arcade
+Arcature externe	External blind arcade
+Archivolte	Archivolt
+Arcs-boutants	Flying buttresses
+Arcs-boutants et contreforts	Flying buttresses and buttresses
+Autels et mobilier	Altars and furnishings
+Baie d’entrée	Entrance opening
+Balustrades	Balustrades
+Bas-côtés	Aisles
+Berceau ogival	Pointed barrel vault
+Chapelles	Chapels
+Chapiteaux	Capitals
+Charpente et toiture	Timber frame and roof
+Chœur et abside	Choir and apse
+Clocher de la croisée	Crossing tower
+Clochers et flèches	Bell towers and spires
+Cloître et bâtiments	Cloister and buildings
+Clôture du chœur	Choir enclosure
+Colonne engagée	Engaged column
+Colonne monolithe	Monolithic column
+Colonnettes	Colonnettes
+Comble du bas-côté	Aisle roof
+Contrefort	Buttress
+Contreforts	Buttresses
+Courbe	Curved brace
+Crochets	Crockets
+Crêtes	Ridges
+Damnés	The damned
+David	David
+Entrait retroussé	Raised tie beam
+Façade et portails	Façade and portals
+Fenêtre de la tribune	Gallery window
+Fenêtre du bas-côté	Aisle window
+Fenêtre haute	Clerestory window
+Fenêtres	Windows
+Fenêtres et roses	Windows and rose windows
+Feuillages	Foliage
+Flèches	Spires
+Fonts baptismaux	Baptismal font
+Galerie des rois	Gallery of kings
+Galerie, en coupe	Gallery, in section
+Gargouilles	Gargoyles
+Gâbles	Gables
+Isaïe	Isaiah
+Jérémie	Jeremiah
+La Vierge	The Virgin
+La Vierge en majesté	The Virgin in majesty
+La base d’une colonne et sa griffe	The base of a column and its griffe
+La façade	The façade
+La flèche	The spire
+La galerie des rois	The gallery of kings
+La naissance des arcs d’une voûte	The springing of a vault’s arches
+La nef	The nave
+La nef : l’extérieur	The nave: exterior
+La nef : l’intérieur	The nave: interior
+La nef d’une église de village, à charpente apparente	The nave of a village church with an exposed timber frame
+La nef en coupe	The nave in section
+La reine de Saba	The Queen of Sheba
+La rose du croisillon nord	The rose window of the north transept
+La rose du croisillon sud	The rose window of the south transept
+La rose d’un transept	A transept rose window
+La toiture	The roof
+Lapidation de saint Étienne	The stoning of Saint Stephen
+Le Christ	Christ
+Le Christ juge	Christ in judgment
+Le beffroi	The belfry
+Le chapiteau d’un gros pilier	The capital of a large pier
+Le chœur et le chevet	The choir and chevet
+Le chœur et l’abside	The choir and apse
+Le clocher de la croisée	The crossing tower
+Le croisillon nord	The north transept
+Le croisillon sud	The south transept
+Le plan d’une église de moyenne grandeur au Xe siècle	Plan of a medium-sized tenth-century church
+Le transept	The transept
+Les arcs-boutants	The flying buttresses
+Les arcs-boutants du chœur	The flying buttresses of the choir
+Les bas-côtés	The aisles
+Les chapelles	The chapels
+Les flèches	The spires
+Les murs de la nef	The nave walls
+Les portails	The portals
+Les tours	The towers
+Les voûtes au début du XIIIe siècle, en coupe	Vaults of the early thirteenth century, in section
+L’intérieur	The interior
+L’ossature d’une voûte en arcs d’ogive	The framework of a rib vault
+L’édifice entier	The whole building
+L’étage de la rose	The rose-window level
+Maîtresse clef	Main keystone
+Mort de la Vierge	Death of the Virgin
+Moïse	Moses
+Mur de clôture des chapelles	Chapel enclosure wall
+Murs et corniches	Walls and cornices
+Nef et élévation	Nave and elevation
+Pile du transsept	Transept pier
+Pile intermédiaire	Intermediate pier
+Pile, en plan	Pier, in plan
+Piliers	Piers
+Piliers et chapiteaux	Piers and capitals
+Pinacles	Pinnacles
+Plinthe carrée	Square plinth
+Portails	Portals
+Prophètes et rois	Prophets and kings
+Pyramide à jour	Openwork pyramid
+Rayons	Radiating members
+Redents	Redents
+Roses	Rose windows
+Résurrection des morts	Resurrection of the dead
+Saint André	Saint Andrew
+Saint Barthélemy	Saint Bartholomew
+Saint Denis	Saint Denis
+Saint Jacques	Saint James
+Saint Jean	Saint John
+Saint Jean-Baptiste	Saint John the Baptist
+Saint Laurent	Saint Lawrence
+Saint Marcel	Saint Marcellus
+Saint Martin	Saint Martin
+Saint Michel	Saint Michael
+Saint Nicolas	Saint Nicholas
+Saint Paul	Saint Paul
+Saint Philippe	Saint Philip
+Saint Pierre	Saint Peter
+Saint Thomas	Saint Thomas
+Saint Vincent	Saint Vincent
+Saint Étienne	Saint Stephen
+Sainte Agnès	Saint Agnes
+Sainte Barbe	Saint Barbara
+Sainte Catherine	Saint Catherine
+Sainte Geneviève	Saint Genevieve
+Sainte Marguerite	Saint Margaret
+Salomon	Solomon
+Sculpture et images	Sculpture and images
+Seconde volée	Second flight
+Siège de l’évêque	Bishop’s seat
+Sommiers	Sommiers
+Stalles	Choir stalls
+Statue	Statue
+Statue de roi	Statue of a king
+Statues	Statues
+Toitures	Roofs
+Tore inférieur	Lower torus
+Tore supérieur	Upper torus
+Tourelle de l’escalier	Stair turret
+Tours	Towers
+Transept	Transept
+Tympans	Tympana
+Un chœur, en coupe sur sa longueur	A choir, in longitudinal section
+Un clocher	A bell tower
+Un clocher central du début du XIIe siècle	A central bell tower of the early twelfth century
+Un pinacle, sur les chapelles de la nef	A pinnacle above the nave chapels
+Un porche de bois du XVIe siècle	A sixteenth-century wooden porch
+Un porche surmonté d’une tour, en coupe	A porch surmounted by a tower, in section
+Un portail	A portal
+Une abside du Midi, sans bas-côtés	An apse in southern France, without aisles
+Une chapelle absidale : l’extérieur	An apsidal chapel: exterior
+Une chapelle absidale : l’intérieur	An apsidal chapel: interior
+Une charpente apparente	An exposed timber frame
+Une fenêtre de chapelle, vue de l’intérieur	A chapel window seen from inside
+Une nef du début du XIIe siècle, vers l’entrée	An early twelfth-century nave, looking towards the entrance
+Une nef voûtée en berceau ogival	A nave covered by a pointed barrel vault
+Une travée de nef, vue de l’intérieur	A nave bay seen from inside
+Une église	A church
+Une église de la fin du XIIe siècle, en coupe	A late twelfth-century church, in section
+Verrière	Stained-glass window
+Vertus et vices	Virtues and vices
+Voussures	Archivolts
+Voûte d’arête	Groin vault
+Voûtes	Vaults
+Écoinçon ajouré	Open spandrel
+Écoinçon aveugle	Blind spandrel
+Élus	The elect
+Étage du beffroi	Belfry level
+Les traductions anglaises	English translations
+Les termes anglais et dix résumés s’appuient sur la traduction collaborative de l’English Wikisource (CC BY-SA 4.0).	English terminology and ten short descriptions are based on the collaborative English Wikisource translation (CC BY-SA 4.0).
+La traduction anglaise sur Wikisource	The English translation on Wikisource
+Interface traduite. Les 497 articles ont une courte description et un lien vers l’original français.	Interface translated. All 497 articles have short descriptions and a link to the French original.

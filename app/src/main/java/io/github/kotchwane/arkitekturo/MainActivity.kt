@@ -1,5 +1,6 @@
 package io.github.kotchwane.arkitekturo
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -54,29 +55,42 @@ class MainActivity : ComponentActivity() {
         Esperanto.init(this)
         setContent { ArkitekturoTheme { App() } }
     }
+
+    // the language chosen in Android's "App languages" while the app ran (locale changes don't recreate the activity)
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Lang.syncSystem(this)
+    }
 }
 
 @Composable
 private fun App() {
     val context = LocalContext.current
     val dictionary by produceState<Dictionary?>(null) { value = withContext(Dispatchers.IO) { Dictionary.open(context.applicationContext) } }
+    // the first launch: the language first (the dictionary is copied meanwhile)
+    if (Lang.asking) {
+        val phoneLanguage = remember { Lang.phoneLanguage() }
+        LanguagePick(phoneLanguage) { language -> Lang.setLanguage(context, language) }
+        return
+    }
     val d = dictionary
     if (d == null) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
     // in the language chosen (titles, order, captions…): read again when it changes
+    val language = Lang.code
     val eo = Lang.eo
-    val entries by produceState(emptyList<Entry>(), d, eo) { value = withContext(Dispatchers.IO) { d.entries(eo) } }
+    val entries by produceState(emptyList<Entry>(), d, language) { value = withContext(Dispatchers.IO) { d.entries(eo) } }
     val places by produceState(emptyList<PlaceEntry>(), d) { value = withContext(Dispatchers.IO) { d.places() } }
     val parts by produceState(emptyList<PartEntry>(), d) { value = withContext(Dispatchers.IO) { d.parts() } }
-    val labelled by produceState(emptyList<LabelledFigure>(), d, eo) { value = withContext(Dispatchers.IO) { d.labelledFigures(eo) } }
+    val labelled by produceState(emptyList<LabelledFigure>(), d, language) { value = withContext(Dispatchers.IO) { d.labelledFigures(eo) } }
     val partsMap by produceState<PartsMap?>(null, d, parts) { value = if (parts.isEmpty()) null else withContext(Dispatchers.IO) { d.partsMap(parts) } }
     val partOf by produceState(emptyMap<Int, Pair<Int, Int>>(), d) { value = withContext(Dispatchers.IO) { d.articleParts() } }
-    val partCache = remember { HashMap<Int, List<PartArticle>>() }
+    val partCache = remember { HashMap<String, List<PartArticle>>() }
     val stack = remember { mutableStateListOf<Screen>(Screen.Index) }
-    val articles = remember { HashMap<Int, Pair<Article, List<TextMention>>>() }
-    val placeCache = remember { HashMap<Int, Place>() }
+    val articles = remember { HashMap<String, Pair<Article, List<TextMention>>>() }
+    val placeCache = remember { HashMap<String, Place>() }
     val top = stack.last()
     // Each screen of the stack keeps its own state (scroll position…) until it is left by going back.
     val saved = rememberSaveableStateHolder()
@@ -93,7 +107,9 @@ private fun App() {
     var church by remember { mutableStateOf<android.webkit.WebView?>(null) }
     val churchView: () -> android.webkit.WebView = {
         church ?: churchWebView(context, onArticle = { t -> byTitle.value[t]?.let { open(it) } },
-            introOf = { t -> byTitle.value[t]?.let { d.intro(it) } }, titleOf = { t -> if (Lang.eo) d.esperantoTitle(t) else null },
+            introOf = { t -> byTitle.value[t]?.let { d.intro(it) } }, titleOf = { t ->
+                if (Lang.eo) d.esperantoTitle(t) else if (LocalizedContent.hasSummaries(Lang.code)) LocalizedContent.title(Lang.code, t) else null
+            },
             onGone = { church = null }).also { church = it }
     }
     // Made in the background once the home screen is up, so that the 3D tab opens at once: starting a web view,
@@ -134,7 +150,7 @@ private fun App() {
         Screen.About -> AboutScreen(onBack = back)
         Screen.Settings -> SettingsScreen(onBack = back, onAbout = { stack.add(Screen.About) })
         is Screen.Read -> WithArticle(d, articles, top.article) { a, mentions ->
-            ArticleScreen(a, mentions, top.focus, onBack = back, onOpen = open,
+            ArticleScreen(a, mentions, top.focus.takeUnless { LocalizedContent.hasSummaries(Lang.code) }, onBack = back, onOpen = open,
                 onFigure = { stack.add(Screen.Figure(a.id, it)) }, onGallery = { stack.add(Screen.Gallery(a.id)) }, onPlace = openPlace)
         }
         is Screen.Gallery -> WithArticle(d, articles, top.article) { a, _ ->
@@ -153,7 +169,7 @@ private fun App() {
                 onFigure = { b, f -> stack.add(Screen.PlaceFigure(p.entry.id, b, f)) }, onText = inText, onArticle = open, onPlace = openPlace)
         }
         is Screen.Part -> parts.firstOrNull { it.id == top.part }?.let { part ->
-            val key = if (eo) -part.id else part.id
+            val key = "$language:${part.id}"
             var list by remember(key) { mutableStateOf(partCache[key]) }
             LaunchedEffect(key) {
                 if (list == null) list = withContext(Dispatchers.IO) { d.partArticles(part.id, eo) }.also { partCache[key] = it }
@@ -166,8 +182,22 @@ private fun App() {
             // In the order of the visit page.
             val figs = remember(p, top.building, parts, partOf) { visitParts(p, top.building, parts, partOf).flatMap { it.figures } }
             val letters by produceState(emptyMap<Int, List<FigLetter>>(), figs) { value = withContext(Dispatchers.IO) { d.letters(figs.map { it.figure.id }) } }
+            // Where each article's text names the letters of its drawings, as from an article (the user, 2026-12-18).
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val articleOf = remember(figs) { figs.associate { it.figure.id to it.article } }
+            val named by produceState(emptyMap<Pair<Int, String>, Pair<Int, LetterAt>>(), figs, language) {
+                value = withContext(Dispatchers.IO) {
+                    if (LocalizedContent.hasSummaries(language)) emptyMap() else figs.map { it.article }.distinct().flatMap { aid ->
+                        val e = eo && Esperanto.has(aid)
+                        val a = d.article(aid, e).let { if (e) Esperanto.article(context, it) ?: it else it }
+                        letterMentions(a.blocks).map { (k, m) -> k to (aid to m) }
+                    }.filter { (k, _) -> articleOf[k.first] != null }.toMap()
+                }
+            }
             FigureScreen(p.entry.name, figs.map { it.figure }, top.figure, onBack = back,
-                onText = { f -> figs.firstOrNull { it.figure.id == f }?.let { inText(it.article, f) } }, letters = letters) { i -> figs.getOrNull(i)?.articleTitle }
+                onText = { f -> figs.firstOrNull { it.figure.id == f }?.let { inText(it.article, f) } }, letters = letters,
+                onLetter = { f, l -> named[f to l]?.let { (aid, m) -> stack.add(Screen.Read(aid, Focus(0, m.block, m.start, m.end, letter = true))) } },
+                tappable = { f, l -> (f to l) in named }) { i -> figs.getOrNull(i)?.articleTitle }
         }
     }
     }
@@ -177,19 +207,23 @@ private fun App() {
 /** Loads an article (and the places it names) off the main thread, keeping the ones already read. */
 @Composable
 private fun WithArticle(
-    d: Dictionary, cache: HashMap<Int, Pair<Article, List<TextMention>>>, id: Int,
+    d: Dictionary, cache: HashMap<String, Pair<Article, List<TextMention>>>, id: Int,
     content: @Composable (Article, List<TextMention>) -> Unit,
 ) {
-    // In Esperanto, the translated article when there is one (kept apart: the key is negative), without the places
-    // found in his French (their positions are in his text)
+    // Translated text and short presentations have their own entries and no French character positions.
     val context = androidx.compose.ui.platform.LocalContext.current
+    val language = Lang.code
     val eo = Lang.eo && Esperanto.has(id)
-    val key = if (eo) -id else id
+    val key = "$language:$id"
     var loaded by remember(key) { mutableStateOf(cache[key]) }
     LaunchedEffect(key) {
         if (loaded == null) loaded = withContext(Dispatchers.IO) {
             val a = d.article(id, eo)
-            if (eo) (Esperanto.article(context, a) ?: a) to emptyList() else a to d.textMentions(id)
+            when {
+                eo -> (Esperanto.article(context, a) ?: a) to emptyList()
+                LocalizedContent.hasSummaries(language) -> LocalizedContent.present(a, language) to emptyList()
+                else -> a to d.textMentions(id)
+            }
         }.also { cache[key] = it }
     }
     val l = loaded
@@ -198,10 +232,10 @@ private fun WithArticle(
 }
 
 @Composable
-private fun WithPlace(d: Dictionary, cache: HashMap<Int, Place>, id: Int, content: @Composable (Place) -> Unit) {
-    // kept apart in Esperanto (negative key): its articles' titles, captions and sentences are in Esperanto
+private fun WithPlace(d: Dictionary, cache: HashMap<String, Place>, id: Int, content: @Composable (Place) -> Unit) {
+    // Each language keeps its own article titles, captions and translated sentences.
     val eo = Lang.eo
-    val key = if (eo) -id else id
+    val key = "${Lang.code}:$id"
     var place by remember(key) { mutableStateOf(cache[key]) }
     LaunchedEffect(key) {
         if (place == null) place = withContext(Dispatchers.IO) { d.place(id, eo) }.also { cache[key] = it }

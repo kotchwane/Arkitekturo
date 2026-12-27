@@ -204,10 +204,9 @@ figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 8
 </aside>
 
 <script>
-// The app's language (?lang=eo, chosen in the app's À propos): the page's own words in Esperanto, asked of the app,
-// which reads them in its assets/eo.tsv; a word missing there stays French. His articles are named here by their
-// French titles (what the app opens), shown by their Esperanto titles, asked of the app too (titleEo).
-const EO = /[?&]lang=eo\b/.test(location.search), trCache = new Map();
+// The app's language (?lang=eo|en|ru, chosen in Settings): the page's own words and article titles are asked of
+// the app; a missing translation stays French. Articles are opened by their stable French titles.
+const EO = /[?&]lang=(eo|en|ru)\b/.test(location.search), trCache = new Map();
 function trEo(fr) {
   if (!EO || !fr || !window.Arkitekturo || !window.Arkitekturo.tr) return fr;
   let s = trCache.get(fr);

@@ -100,7 +100,7 @@ Clef.voute.Saint.Martin.des.Champs.png	Paris	Église Saint-Martin-des-Champs
 # Saint-Germain-des-Prés (15; Chapelle, 7) and Sainte-Geneviève (14): « l’abbé … fait également reconstruire son abbaye »
 Plan.abbaye.Saint.Germain.des.Pres.png	Paris	Église Saint-Germain-des-Prés
 Plan.chapelle.Vierge.Saint.Germain.des.Pres.png	Paris	Église Saint-Germain-des-Prés
-Plan.abbaye.Sainte.Genevieve.png	Paris	Église Sainte-Geneviève
+Plan.abbaye.Sainte.Genevieve.png	Paris	Abbaye Sainte-Geneviève
 # Chapiteau 48 bis « des chapelles absidales de Notre-Dame de Paris »; Arc-doubleau 40 « cathédrale de Paris (40) »
 Chapiteaux.XIIIe.siecle.2..png	Paris	Cathédrale Notre-Dame	48 bis
 Arcs.doubleaux.XIIe.siecle.2.png	Paris	Cathédrale Notre-Dame	40
@@ -145,3 +145,31 @@ Maison.XIIIe.siecle.Amiens.png	Amiens	Maison de la rue Saint-Martin
 # Chartres: Astragale plate of figs. 3 and 4, his notes: fig. 3 « Cathédrale de Langres », fig. 4 « Clocher vieux de la cathédrale de Chartres »
 Astragale.XIIe.siecle.png	Chartres	Cathédrale Notre-Dame	4
 Astragale.XIIe.siecle.png	Langres	Cathédrale Saint-Mammès	3
+# Paris hôtels (checked 2026-12-18): the files say the hôtel, the matcher filed them under a bare « Hôtel »
+Plan.hotel.Cluny.png	Paris	Hôtel de Cluny
+Hotel.Cluny.png	Paris	Hôtel de Cluny
+Balustrade.hotel.Tremoille.Paris.png	Paris	Hôtel de La Trémoille
+Base.colonne.hotel.Tremoille.Paris.png	Paris	Hôtel de La Trémoille
+Coupe.egout.hotel.Tremoille.Paris.png	Paris	Hôtel de La Trémoille
+Egout.hotel.Tremoille.Paris.png	Paris	Hôtel de La Trémoille
+Chassis.fenetre.hotel.Tremoille.Paris.png	Paris	Hôtel de La Trémoille
+Chassis.fenetre.hotel.Tremoille.Paris.2.png	Paris	Hôtel de La Trémoille
+Montoir.Hotel.Tremoille.Paris.png	Paris	Hôtel de La Trémoille
+Carrelage.hotel.Soubise.Paris.png	Paris	
+Carrelage.hotel.Soubise.Paris.2.png	Paris	
+# Bourges: the hôtel's drawings (the file names say « hotel » without the dedication)
+Cul.de.lampe.hotel.Jacques.Coeur.Bourges.png	Bourges	Hôtel de Jacques Cœur
+Plan.hotel.Jacques.Coeur.Bourges.png	Bourges	Hôtel de Jacques Cœur
+Plan.hotel.Jacques.Coeur.Bourges.2.png	Bourges	Hôtel de Jacques Cœur
+Hotel.Jacques.Coeur.Bourges.png	Bourges	Hôtel de Jacques Cœur
+Porte.Hotel.Jacques.Coeur.Bourges.2.png	Bourges	Hôtel de Jacques Cœur
+Porte.Hotel.Jacques.Coeur.Bourges.png	Bourges	Hôtel de Jacques Cœur
+# Montréal (Yonne), « On voit encore dans la petite ville de Montréal (Yonne) quelques maisons » (Maison): the file names say Montreale
+Plan.maison.XIIe.siecle.Montreale.png	Montréal|Yonne	
+Maison.XIIIe.siecle.Montreale.png	Montréal|Yonne	
+# Vendôme (2026-12-20): the bell tower of the abbey church of the Trinité
+Clocher.Trinite.Vendome.2.png	Vendôme	Abbaye
+Clocher.Trinite.Vendome.3.png	Vendôme	Abbaye
+Clocher.Trinite.Vendome.4.png	Vendôme	Abbaye
+Clocher.Trinite.Vendome.5.png	Vendôme	Abbaye
+Clocher.Trinite.Vendome.png	Vendôme	Abbaye

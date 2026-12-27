@@ -98,9 +98,10 @@ fun IndexScreen(
     var tab by rememberSaveable { mutableIntStateOf(2) }
     var hits by remember { mutableStateOf<List<Hit>?>(null) }
     var placeHits by remember { mutableStateOf<List<PlaceHit>?>(null) }
-    // in the language chosen: the Esperanto titles and text in Esperanto
+    // Search follows the language of the titles and article text or short presentations.
+    val language = Lang.code
     val eo = Lang.eo
-    LaunchedEffect(query, eo) {
+    LaunchedEffect(query, language) {
         if (query.isBlank()) { hits = null; placeHits = null; return@LaunchedEffect }
         delay(150)
         val (p, a) = withContext(Dispatchers.IO) { dictionary.searchPlaces(query) to dictionary.search(query, eo = eo) }

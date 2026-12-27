@@ -64,6 +64,11 @@ private val CREDITS = listOf(
         ),
     ),
     Credit(
+        "Les traductions anglaises",
+        listOf("Les termes anglais et dix résumés s’appuient sur la traduction collaborative de l’English Wikisource (CC BY-SA 4.0)."),
+        listOf("La traduction anglaise sur Wikisource" to "https://en.wikisource.org/wiki/Translation:Dictionary_of_French_Architecture_from_the_11th_to_16th_Century"),
+    ),
+    Credit(
         "Les dessins",
         listOf(
             "Les figures du Dictionnaire, gravées d’après ses dessins, sont dans le domaine public. Les fichiers viennent de " +

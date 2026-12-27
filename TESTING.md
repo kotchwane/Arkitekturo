@@ -24,6 +24,7 @@ ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest
 | Test | What it guards |
 |---|---|
 | `SearchStaysTest` | In Articles, a letter chosen, then the search field tapped (and a wait, the keyboard opening), then a search typed: the list must not slide back up to the title. This bug came back four times (2026-12-11, 12-12, 12-17 twice), each after a change to the home screen. |
+| `LocalizationTest` | English and Russian choices show their translation coverage; localized article search opens a short presentation with the original-source link, and Abacus also links its ready English Wikisource translation. |
 
 **Run the UI tests after every change to the home screen** (`IndexScreen.kt`: the list, the bar, the tabs, the
 search field, the title) and before every release.

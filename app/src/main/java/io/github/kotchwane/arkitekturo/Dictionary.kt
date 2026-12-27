@@ -46,11 +46,23 @@ data class Mention(
     val start: Int, val end: Int, val snippet: String, val hs: Int, val he: Int,
     /** dictionnaire.db mentions.id */
     val id: Int = 0,
+    /** 1: a book reference in a note ("Monographie de l’église Saint-Eustache"), shown apart from the passages */
+    val kind: Int = 0,
+    /** a note: his sentence that calls it (a line of the church catalogue: the church) */
+    val ctx: String? = null,
+    /** a line of the church catalogue of Église: "Seine · Arrond. de Paris" */
+    val cat: String? = null,
+    /** a line of the church catalogue: its note, number and text */
+    val cnum: Int? = null,
+    val cnote: String? = null,
 )
 
 /** A drawing of a place, from one of the articles. */
 /** A drawing made at a place; [caption]: his sentence that calls it. */
 data class PlaceFigure(val figure: Block.Figure, val article: Int, val articleTitle: String, val building: Int?, val caption: String?)
+
+/** A building's summary, written from its French Wikipedia article ([wiki]: the article's title). */
+data class Notice(val text: String, val wiki: String?, /** the drawing shown above it */ val figure: Int? = null)
 
 data class Place(
     val entry: PlaceEntry, val otherNames: List<String>, val lat: Double?, val lon: Double?,
@@ -59,6 +71,8 @@ data class Place(
     val centuries: Map<Pair<Int?, Int>, String> = emptyMap(),
     /** The nearest other places, with their distance. */
     val near: List<PlaceEntry> = emptyList(),
+    /** A short summary of some buildings, by building id. */
+    val notices: Map<Int, Notice> = emptyMap(),
 )
 
 /** A place named in an article's text, to make it tappable. */
@@ -108,6 +122,10 @@ data class Article(
     val letters: Map<Int, List<FigLetter>> = emptyMap(),
     /** Shown in Esperanto: his French, sentence by sentence (see [Esperanto]); null when shown as he wrote it */
     val original: Original? = null,
+    val frenchTitle: String = title,
+    /** Original and ready external translation, for languages with short article presentations. */
+    val sourceUrl: String? = null,
+    val translationUrl: String? = null,
 ) {
     val figures: List<Block.Figure> get() = blocks.filterIsInstance<Block.Figure>()
 }
@@ -118,7 +136,8 @@ data class Article(
  *
  * In Esperanto ([eo], by default the language chosen: [Lang.eo]), what it gives is in Esperanto where the translation
  * has it, from eo.db (pipeline/build_eo_db.py): the articles' titles and their order, his captions, the openings of
- * the articles, the sentences of the places' mentions, the search. The names of places stay French, and of buildings their dedication.
+ * the articles, the sentences of the places' mentions, the search. English and Russian use [LocalizedContent] for
+ * titles, short presentations and search. The names of places stay French, and of buildings their dedication.
  */
 class Dictionary private constructor(private val db: SQLiteDatabase, private val eoDb: SQLiteDatabase?) {
 
@@ -137,10 +156,20 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
             .sortedBy { eoTitles[it]?.key ?: "\uFFFF" }
     }
 
-    private fun title(id: Int, fr: String, eo: Boolean) = if (eo) eoTitles[id]?.title ?: fr else fr
+    private fun title(id: Int, fr: String, eo: Boolean) = when {
+        eo -> eoTitles[id]?.title ?: fr
+        LocalizedContent.hasSummaries(Lang.code) -> LocalizedContent.title(Lang.code, fr)
+        else -> fr
+    }
     private fun entry(c: android.database.Cursor, eo: Boolean, i: Int = 0) =
         Entry(c.getInt(i), title(c.getInt(i), c.getString(i + 1), eo), c.getInt(i + 2), if (eo) eoTitles[c.getInt(i)]?.letter else null)
-    private fun List<Entry>.inOrder(eo: Boolean) = if (eo) sortedBy { eoTitles[it.id]?.key ?: "\uFFFF" } else this
+    private fun List<Entry>.inOrder(eo: Boolean) = when {
+        eo -> sortedBy { eoTitles[it.id]?.key ?: "\uFFFF" }
+        LocalizedContent.hasSummaries(Lang.code) -> sortedWith { a, b ->
+            java.text.Collator.getInstance(java.util.Locale.forLanguageTag(Lang.code)).compare(a.title, b.title)
+        }
+        else -> this
+    }
 
     /** The articles by their French title (the 3D page names them so). */
     fun idsByFrenchTitle(): Map<String, Int> = db.rawQuery("SELECT id, title FROM articles", null).use { c ->
@@ -170,16 +199,22 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
             if (c.moveToFirst()) entry(c, eo) else null
         }
         val one = "SELECT id, title, nfig FROM articles WHERE id = ?"
-        // in Esperanto, the neighbours in the Esperanto order
-        val at = if (eo && id in eoTitles) eoOrder.indexOf(id) else -1
+        // Translated titles use their own alphabetical order.
+        val order = when {
+            eo && id in eoTitles -> eoOrder
+            !eo && LocalizedContent.hasSummaries(Lang.code) -> entries(false).map { it.id }
+            else -> emptyList()
+        }
+        val at = order.indexOf(id)
         val parsed = parseBlocks(JSONArray(blocks))
         return Article(
             id, title(id, title, eo), vol, page, parsed, parseNotes(JSONArray(notes)), links,
-            if (at >= 0) eoOrder.getOrNull(at - 1)?.let { neighbour(one, it.toString()) }
+            if (at >= 0) order.getOrNull(at - 1)?.let { neighbour(one, it.toString()) }
             else neighbour("SELECT id, title, nfig FROM articles WHERE sort_key < ? ORDER BY sort_key DESC LIMIT 1", key),
-            if (at >= 0) eoOrder.getOrNull(at + 1)?.let { neighbour(one, it.toString()) }
+            if (at >= 0) order.getOrNull(at + 1)?.let { neighbour(one, it.toString()) }
             else neighbour("SELECT id, title, nfig FROM articles WHERE sort_key > ? ORDER BY sort_key LIMIT 1", key),
             letters(parsed.filterIsInstance<Block.Figure>().map { it.id }),
+            frenchTitle = title,
         )
     }
 
@@ -198,6 +233,7 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
      */
     fun search(query: String, limit: Int = 200, eo: Boolean = Lang.eo): List<Hit> {
         if (eo && eoDb != null) return searchEo(query, limit)
+        if (!eo && LocalizedContent.hasSummaries(Lang.code)) return searchLocalized(query, limit)
         val words = Regex("[\\p{L}\\p{N}]+").findAll(query.lowercase()).map { it.value }.toList()
         if (words.isEmpty()) return emptyList()
         // The same key as the pipeline's sort_key: no accents, punctuation as spaces.
@@ -223,6 +259,26 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
             emptyList()
         }
         return titles + text
+    }
+
+    /** Search the translated titles and the short presentations bundled for English and Russian. */
+    private fun searchLocalized(query: String, limit: Int): List<Hit> {
+        val words = Regex("[\\p{L}\\p{N}]+").findAll(fold(query)).map { it.value }.toList()
+        if (words.isEmpty()) return emptyList()
+        val typed = words.joinToString(" ")
+        val hits = idsByFrench.mapNotNull { (french, id) ->
+            val localized = LocalizedContent.of(Lang.code, french) ?: return@mapNotNull null
+            val title = fold(localized.title)
+            val original = fold(french)
+            val summary = LocalizedContent.summary(Lang.code, french).orEmpty()
+            when {
+                title.startsWith(typed) || original.startsWith(typed) -> 0 to Hit(id, localized.title, null)
+                words.all { title.contains(it) || original.contains(it) } -> 1 to Hit(id, localized.title, null)
+                words.all { fold(summary).contains(it) } -> 2 to Hit(id, localized.title, summary)
+                else -> null
+            }
+        }
+        return hits.sortedWith(compareBy<Pair<Int, Hit>> { it.first }.thenBy { it.second.title }).take(limit).map { it.second }
     }
 
     /**
@@ -454,9 +510,16 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
 
     /** The opening of an article, in his words (shown under a name touched on a drawing). */
     fun intro(article: Int): String? = intro(article, Lang.eo)
-    fun intro(article: Int, eo: Boolean): String? = (if (eo && eoDb != null) eoDb else db)
-        .rawQuery("SELECT text FROM intros WHERE article = ?", arrayOf(article.toString()))
-        .use { c -> if (c.moveToFirst()) c.getString(0) else null }
+    fun intro(article: Int, eo: Boolean): String? {
+        if (!eo && LocalizedContent.hasSummaries(Lang.code)) {
+            val french = db.rawQuery("SELECT title FROM articles WHERE id = ?", arrayOf(article.toString()))
+                .use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: return null
+            return LocalizedContent.summary(Lang.code, french)
+        }
+        return (if (eo && eoDb != null) eoDb else db)
+            .rawQuery("SELECT text FROM intros WHERE article = ?", arrayOf(article.toString()))
+            .use { c -> if (c.moveToFirst()) c.getString(0) else null }
+    }
 
     fun place(id: Int, eo: Boolean = Lang.eo): Place {
         val (entry, names, lat, lon) = db.rawQuery(
@@ -470,13 +533,15 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
             "SELECT id, name, nmention, nfig FROM buildings WHERE place = ? ORDER BY nmention + nfig DESC, name", arrayOf(id.toString())
         ).use { c -> buildList { while (c.moveToNext()) add(BuildingEntry(c.getInt(0), id, entry.name, buildingName(c.getString(1), eo), c.getInt(2), c.getInt(3))) } }
         val mentions = db.rawQuery(
-            """SELECT m.article, a.title, m.building, m.part, m.idx, m.start, m."end", m.snippet, m.hs, m.he, m.id
+            """SELECT m.article, a.title, m.building, m.part, m.idx, m.start, m."end", m.snippet, m.hs, m.he, m.id,
+                      m.kind, m.ctx, m.cat, m.cnum, m.cnote
                FROM mentions m JOIN articles a ON a.id = m.article WHERE m.place = ? ORDER BY a.sort_key, m.part, m.idx, m.start""",
             arrayOf(id.toString())
         ).use { c ->
             buildList {
                 while (c.moveToNext()) add(Mention(c.getInt(0), title(c.getInt(0), c.getString(1), eo), if (c.isNull(2)) null else c.getInt(2), c.getInt(3), c.getInt(4),
-                    c.getInt(5), c.getInt(6), c.getString(7), c.getInt(8), c.getInt(9), c.getInt(10)))
+                    c.getInt(5), c.getInt(6), c.getString(7), c.getInt(8), c.getInt(9), c.getInt(10),
+                    c.getInt(11), c.getString(12), c.getString(13), if (c.isNull(14)) null else c.getInt(14), c.getString(15)))
             }
         }.let { if (eo) esperantoMentions(it).sortedBy { m -> eoTitles[m.article]?.key ?: "\uFFFF" } else it }
         val figures = db.rawQuery(
@@ -494,7 +559,19 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
             buildMap { while (c.moveToNext()) put((if (c.isNull(0)) null else c.getInt(0)) to c.getInt(1), c.getString(2)) }
         }
         val near = if (lat != null && lon != null) nearby(lat, lon, 7).filter { it.id != id }.take(6) else emptyList()
-        return Place(entry, names, lat, lon, buildings, mentions, figures, centuries, near)
+        return Place(entry, names, lat, lon, buildings, mentions, figures, centuries, near, notices(buildings.map { it.id }, eo))
+    }
+
+    /** The summaries of [ids] (in Esperanto only those translated). */
+    private fun notices(ids: List<Int>, eo: Boolean): Map<Int, Notice> {
+        if (ids.isEmpty()) return emptyMap()
+        val q = ids.joinToString(",")
+        val fr = db.rawQuery("SELECT building, text, wiki, figure FROM notices WHERE building IN ($q)", null)
+            .use { c -> buildMap { while (c.moveToNext()) put(c.getInt(0), Notice(c.getString(1), c.getString(2), if (c.isNull(3)) null else c.getInt(3))) } }
+        if (!eo) return fr
+        val eoDb = eoDb ?: return emptyMap()
+        return eoDb.rawQuery("SELECT building, text FROM notices WHERE building IN ($q)", null)
+            .use { c -> buildMap { while (c.moveToNext()) put(c.getInt(0), Notice(c.getString(1), fr[c.getInt(0)]?.wiki, fr[c.getInt(0)]?.figure)) } }
     }
 
     /** [ms] with their sentences in Esperanto, and the place's characters in the Esperanto text (for the focus). */
@@ -503,10 +580,11 @@ class Dictionary private constructor(private val db: SQLiteDatabase, private val
         if (ms.isEmpty()) return ms
         val eo = HashMap<Int, Mention>()
         ms.chunked(500).forEach { chunk ->
-            eoDb.rawQuery("SELECT id, snippet, hs, he, start, \"end\" FROM mentions WHERE id IN (${chunk.joinToString(",") { it.id.toString() }})", null).use { c ->
+            eoDb.rawQuery("SELECT id, snippet, hs, he, start, \"end\", ctx, cat, cnote FROM mentions WHERE id IN (${chunk.joinToString(",") { it.id.toString() }})", null).use { c ->
                 val byId = chunk.associateBy { it.id }
                 while (c.moveToNext()) byId[c.getInt(0)]?.let { m ->
-                    eo[m.id] = m.copy(snippet = c.getString(1), hs = c.getInt(2), he = c.getInt(3), start = c.getInt(4), end = c.getInt(5))
+                    eo[m.id] = m.copy(snippet = c.getString(1), hs = c.getInt(2), he = c.getInt(3), start = c.getInt(4), end = c.getInt(5),
+                        ctx = c.getString(6), cat = c.getString(7) ?: m.cat, cnote = c.getString(8))
                 }
             }
         }

@@ -235,7 +235,9 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
         if not line or line.startswith("#"): continue
         alias, place, building, kind = (line.split("\t") + ["", "", ""])[:4]
         pl = place_for(place, source="aliases")
-        if not building:
+        if building == "-":  # the place, not a building: « le concile de Latran »
+            aliases[alias] = (pl["id"], None, None)
+        elif not building:
             if alias not in pl["names"]: pl["names"].append(alias)
         else:
             aliases[alias] = (pl["id"], building, kind or None)
@@ -352,7 +354,12 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
     not_building_re = re.compile(r"\b(?:pont|chanoines?|chapitres?|cartulaires?|archidiacres?|doyens?|titres|recherches"
                                  r"|historiques?|fief|censive|seigneurie|terres?|biens)\b[^.;:()]*$", re.I)
     mentions = []
+    import mention_text
+    eglise = next((i for i, a in enumerate(arts) if a.get("title") == "Église"), None)
     for aid, where, idx, t in texts:
+        # the church catalogue of Église: "Arrond. d’Argentan." names the district, not the town
+        head = mention_text._head(arts[aid]["blocks"][idx].get("s", [])) if aid == eglise and where == "b" else None
+        district_end = head[2] if head and head[1] else 0
         found = []  # (start, end, place, building)
         for m in alias_re.finditer(t):
             pid, bname, bkind = aliases[m.group(1)]
@@ -392,11 +399,16 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
             if kind: last_kind = kind
             last_end = m.end()
             figs = [x for x in fig_after_re.match(t[m.end():m.end() + 25]).groups() if x] if fig_after_re.match(t[m.end():m.end() + 25]) else []
-            found.append((m.start(), m.end(), pid, bid, figs))
+            # where the building's name starts ("Saint-Eustache de Paris", "cathédrale de Reims"): the highlight
+            frm = max(0, m.start() - 90) + b.start() if b and bid is not None else None
+            found.append((m.start(), m.end(), pid, bid, figs, frm))
         for f in found:
             s, e, pid, bid = f[:4]
-            mentions.append({"article": aid, "where": where, "index": idx, "start": s, "end": e, "place": pid,
-                             "building": bid, "figs": f[4] if len(f) > 4 else []})
+            if s < district_end and bid is None: continue
+            mt = {"article": aid, "where": where, "index": idx, "start": s, "end": e, "place": pid,
+                  "building": bid, "figs": f[4] if len(f) > 4 else []}
+            if len(f) > 5 and f[5] is not None: mt["from"] = f[5]
+            mentions.append(mt)
 
     # ---- churches named without their town -------------------------------------------------------
     # "à Saint-Urbain", "à Saint-Front": when he names that church with its town elsewhere, and only one
@@ -424,18 +436,31 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
         ded_re = re.compile(r"(?<![\w-])(" + "|".join(re.escape(d) for d in sorted(unique, key=len, reverse=True)) + r")(?![^\W\d_]|-)")
         spans = collections.defaultdict(list)
         for m in mentions: spans[(m["article"], m["where"], m["index"])].append((m["start"], m["end"]))
-        added = 0
+        added = skipped_bare = skipped_other = 0
+        # "l’autel Saint-Eustache", "les autels de Saint-Firmin, de la Vierge, de Saint-Eustache" (but "le maître-autel de
+        # Saint-Urbain" is the church's), "les quartiers de Saint-Honoré et de Saint-Eustache"
+        nxt = r"(?:[^.;:()]{0,50}?(?:,\s*|\s+et\s+)(?:et\s+)?(?:de\s+|d’))?\s*$"
+        not_church_before = re.compile(r"(?:\bautels?\s+|\bautels\s+(?:de|d’)|\b(?:reliques?|châsses?|quartiers?|rues?|faubourgs?"
+                                       r"|paroisses?)\s+(?:de\s+la|de\s+l’|du|des|de|d’)?)" + nxt)
+        before_person = re.compile(r"(?:\b(?:" + "|".join(sorted(FIRST_NAMES)) + r")\s+de\s+|\bpar\s+(?:le\s+même\s+)?)$")
         for aid, where, idx, t in texts:
             taken = spans[(aid, where, idx)]
             for m in ded_re.finditer(t):
                 # already counted when the town follows ("Saint-Urbain de Troyes")
                 if any(m.start() <= s0 <= m.end() + 8 for s0, _ in taken) or any(s0 <= m.start() < e0 for s0, e0 in taken):
                     continue
+                # a person: "Jean de Saint-Romain", "sculpté par Saint-Romain", "par le même Saint-Romain"
+                if before_person.search(t, 0, m.start()):
+                    skipped_bare += 1; continue
+                # not the church: an altar or relics of that saint, a district or street named after it ("l’autel
+                # Saint-Eustache" of Saint-Denis, "les quartiers de Saint-Honoré et de Saint-Eustache")
+                if not_church_before.search(t, max(0, m.start() - 80), m.start()):
+                    skipped_other += 1; continue
                 b = buildings[unique[m.group(1)]]
                 mentions.append({"article": aid, "where": where, "index": idx, "start": m.start(), "end": m.end(),
                                  "place": b["place"], "building": b["id"], "figs": []})
                 added += 1
-        print(f"{added} mentions of churches named without their town")
+        print(f"{added} mentions of churches named without their town ({skipped_bare} persons, {skipped_other} altars, districts or streets left out)")
     print("skipped:", dict(skipped), "e.g.", "; ".join(sorted(set(skipped_ex))))
 
     # Coordinates for the places that came from the aliases or the text, looked up by name.
@@ -512,24 +537,47 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
             bkey[kc] = bkey[kd] = keep
         print(f"{merged} cathedrals merged with their dedication")
 
-    # Hand-checked buildings (pipeline/building_names.tsv): "l’église de Vézelay" is the Madeleine.
+    # Hand-checked buildings (pipeline/building_names.tsv): "l’église de Vézelay" is the Madeleine. A row whose building
+    # only drawings make ("Église Saint-Benigne", from a file name) waits until the drawings are placed.
+    def building_names(rows, last):
+        left = []
+        for pname, old, new, to, kind in rows:
+            def place_id(spec):  # "Name" or "Name|Département"
+                name, _, dept = spec.partition("|")
+                ids = [pl["id"] for pl in places if pl["name"] == name and (not dept or pl.get("dept") == dept)]
+                if len(ids) != 1: sys.exit(f"building_names.tsv: {spec!r} is {len(ids)} places")
+                return ids[0]
+            pid = place_id(pname)
+            olds = [b for b in buildings if b["place"] == pid and b["name"] == old and "merged_into" not in b]
+            if not olds and not last: left.append((pname, old, new, to, kind)); continue
+            if len(olds) != 1: sys.exit(f"building_names.tsv: {old!r} in {pname!r} is {len(olds)} buildings")
+            target = place_id(to) if to else pid  # a fourth column: the building is in another town
+            into = [b for b in buildings if b["place"] == target and b["name"] == new and "merged_into" not in b
+                    and b is not olds[0]]  # the same name: a change of kind only (Bastille)
+            if into:
+                for m in mentions + figures:
+                    if m["building"] == olds[0]["id"]: m["building"] = into[0]["id"]; m["place"] = target
+                olds[0]["merged_into"] = into[0]["id"]
+            else:
+                olds[0]["name"] = new
+                # the kind goes with the new name: "Cathédrale Saint-Denis" renamed "Église abbatiale" is a church
+                w = new.split()[0].lower()
+                if w in KINDS: olds[0]["kind"] = KINDS[w]
+                if kind: olds[0]["kind"] = kind  # a fifth column: the kind, when the name doesn't say it (Bastille)
+                if target != pid:
+                    olds[0]["place"] = target
+                    for m in mentions + figures:
+                        if m["building"] == olds[0]["id"]: m["place"] = target
+        return left
+    rows = []
     for line in open(os.path.join(os.path.dirname(__file__), "building_names.tsv"), encoding="utf-8"):
         if not line.strip() or line.startswith("#"): continue
-        pname, old, new = line.rstrip("\n").split("\t")
-        pids = [pl["id"] for pl in places if pl["name"] == pname]
-        if len(pids) != 1: sys.exit(f"building_names.tsv: {pname!r} is {len(pids)} places")
-        olds = [b for b in buildings if b["place"] == pids[0] and b["name"] == old and "merged_into" not in b]
-        if len(olds) != 1: sys.exit(f"building_names.tsv: {old!r} in {pname!r} is {len(olds)} buildings")
-        into = [b for b in buildings if b["place"] == pids[0] and b["name"] == new and "merged_into" not in b]
-        if into:
-            for m in mentions:
-                if m["building"] == olds[0]["id"]: m["building"] = into[0]["id"]
-            olds[0]["merged_into"] = into[0]["id"]
-        else:
-            olds[0]["name"] = new
+        pname, old, new, *rest = line.rstrip("\n").split("\t") + ["", ""]
+        rows.append((pname, old, new, rest[0] or None, rest[1] or None))
+    figures = []
+    rows_left = building_names(rows, last=False)
 
     # ---- drawings ------------------------------------------------------------------------------
-    figures = []
     # File names end with the town ("Coupe.tour.Charlemagne.Pierrefonds.png"): the rightmost full name wins,
     # the building word nearest before it gives the kind, a Saint-X/Notre-Dame just before it the dedication.
     fold_names = {}  # "saint.denis" → the name looked for in the text ("Saint-Denis")
@@ -579,6 +627,11 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
                                    for w in m.group(1).split("."))
                     ded = ded.replace("Notre-Dame", "Notre-Dame")
                     if kind in (None, "chapelle") and "sainte.chapelle" in m.group(1): kind = "chapelle"
+                if ded:  # file names have no accents: "Saint.Etienne" is the town's Saint-Étienne when it has one
+                    same = [x for x in buildings if x["place"] == pid and x["dedication"] and "merged_into" not in x
+                            and fold(x["dedication"]) == fold(ded)]
+                    if len(same) == 1 and same[0]["dedication"] != ded:
+                        ded, kind = same[0]["dedication"], same[0]["kind"]
                 figures.append({"article": aid, "file": file, "n": b.get("n"), "place": pid,
                                 "building": building(pid, kind, ded), "how": "file"})
             elif b.get("n") and b["n"] in mentioned_figs:
@@ -602,8 +655,9 @@ def main(dict_path, index_path, aliases_path, wikidata_path, out_path):
                     aid, n = where_fig[file]
                     figures.append({"article": aid, "file": file, "n": n, "place": p["pid"], "building": None, "how": "index"})
                     placed.add(file)
+    building_names(rows_left, last=True)  # the rows whose building only drawings make
     for f in figures:
-        if f["building"] is not None and "merged_into" in buildings[f["building"]]:
+        while f["building"] is not None and "merged_into" in buildings[f["building"]]:
             f["building"] = buildings[f["building"]]["merged_into"]
 
     # Hand-checked corrections (pipeline/figure_places.tsv): drawings his sentence places, that the file

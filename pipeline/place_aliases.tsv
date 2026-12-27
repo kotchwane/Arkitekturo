@@ -1,5 +1,5 @@
 # Names Viollet-le-Duc uses for a building without naming its town. Columns (tab-separated):
-# alias	place (as in the Wikisource index)	building name	kind
+# alias	place (as in the Wikisource index)	building name (or "-": the place itself, no building)	kind
 # Each line checked against the text; add a line only with a passage that shows it.
 Sainte-Chapelle du Palais	Paris	Sainte-Chapelle	chapelle
 Sainte-Chapelle de Paris	Paris	Sainte-Chapelle	chapelle
@@ -36,3 +36,23 @@ Surgère	Surgères
 Canterbury	Cantorbéry		
 Bocherville	Boscherville		
 Cuxa	Saint-Michel de Cuxa		
+# Paris hôtels (checked 2026-12-18): « l’hôtel de Cluny, qui contient aujourd’hui le musée des objets du moyen âge »
+# (Maison), « les portes d’entrée des hôtels de Sens et de Cluny à Paris » (Porte); not the town of Cluny.
+hôtel de Cluny	Paris	Hôtel de Cluny	hôtel
+Hôtel de Cluny	Paris	Hôtel de Cluny	hôtel
+hôtels de Cluny	Paris	Hôtel de Cluny	hôtel
+de Cluny à Paris	Paris	Hôtel de Cluny	hôtel
+# « l’hôtel de la Trémoille à Paris » (Maison, Balustrade, Montoir…), demolished in 1841
+hôtel de la Trémoille	Paris	Hôtel de La Trémoille	hôtel
+hôtel de La Trémoille	Paris	Hôtel de La Trémoille	hôtel
+hôtel de Trémoille	Paris	Hôtel de La Trémoille	hôtel
+# Bourges: « la maison de Jacques Cœur, à Bourges » (Maison) is the hôtel (was a building_names.tsv line, which
+# relied on « l’hôtel de Cluny » just before it giving the kind)
+maison de Jacques Cœur	Bourges	Hôtel de Jacques Cœur	hôtel
+hôtel de Jacques Cœur	Bourges	Hôtel de Jacques Cœur	hôtel
+# Paris (checked 2026-12-18): « la tour de Latran », the tower of the commanderie Saint-Jean de Latran (Tour), not Rome;
+# « le concile de Latran » is a council (Architecture, Jubé): Rome, not the basilica
+tour de Latran	Paris	Tour de Latran	tour
+celle de Latran	Paris	Tour de Latran	tour
+nom de Saint-Jean de Latran	Paris	Tour de Latran	tour
+concile de Latran	Rome	-

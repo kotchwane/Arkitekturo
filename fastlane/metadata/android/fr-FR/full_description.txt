@@ -3,7 +3,7 @@ Arkitekturo aide à explorer et à comprendre l’architecture médiévale, surt
 • <b>Où regarder</b> : explorer une église partie par partie. Toucher un portail, une rose ou un arc-boutant sur sa cathédrale idéale, ou un nom sur l’un de ses dessins d’églises, pour lire ce qu’il en dit, avec ses dessins.
 • <b>Lieux</b> : les églises et les villes dont il parle (875 lieux, environ 12 000 passages et 2 100 dessins). Chaque lieu a sa page : ses dessins d’abord, rangés par partie de l’église dans l’ordre d’une visite, puis tout ce qu’il en dit. « Autour de moi » trie les lieux par distance.
 • <b>Articles</b> : tout le <i>Dictionnaire</i>, ses 497 articles et ses 3 207 dessins, avec les renvois, la recherche dans le texte et les lettres gravées sur les dessins (A, B, b′…), reliées au texte qui les explique.
-• <b>En espéranto</b> : l’application et les 497 articles traduits, à choisir dans les Réglages ; un appui long sur une phrase montre l’original. Ses citations latines et en ancien français sont traduites, en français comme en espéranto.
+• <b>Quatre langues</b> : l’application et les 497 articles traduits en espéranto ; un appui long sur une phrase montre l’original. En anglais et en russe, l’interface est traduite et chaque article a une courte description avec un lien vers l’original. Ses citations latines et en ancien français sont traduites, en français comme en espéranto.
 • <b>En 3D</b> : une église d’après sa cathédrale idéale, à faire tourner et à visiter ; toucher l’une de ses parties ouvre son article.
 
 Sans compte, sans publicité, sans pistage, sans accès à Internet : tout est dans l’application. La position n’est demandée qu’en touchant « Autour de moi », et elle ne quitte pas le téléphone.
